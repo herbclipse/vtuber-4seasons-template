@@ -9,12 +9,12 @@ from rebuild_all_layers import save_psd
 
 ROOT = Path(__file__).parent
 SRC, OUT = ROOT / "parts_src", ROOT / "layers"
-MAP = {"hair_back": "03_hair_back", "body": "05_body", "face_base": "04_head", "hair_front": "02_hair_front",
+MAP = {"hair_back": "03_hair_back", "body": "05_body", "face_base": "04_head", "hair_side_L": "07_side_L", "hair_side_R": "08_side_R", "hair_bangs": "06_bangs",
        **{f"outfit_{s}": f"outfit_{s}" for s in ("spring", "summer", "autumn", "winter")}}
 FEATURES = ["blush_L", "blush_R", "sclera_L", "sclera_R", "iris_L", "iris_R", "eyelash_L", "eyelash_R",
             "eyebrow_L", "eyebrow_R", "nose", "mouth_closed"]
 ORDER = ["hair_back", "body", "outfit_spring", "outfit_summer", "outfit_autumn", "outfit_winter", "face_base",
-         *FEATURES, "hair_front"]
+         *FEATURES, "hair_side_L", "hair_side_R", "hair_bangs"]
 
 
 def key_green(path: Path) -> np.ndarray:
@@ -36,7 +36,7 @@ def main() -> None:
         layers[name] = np.array(Image.open(OUT / f"{name}.png").convert("RGBA"))
         if name.startswith("blush"):
             layers[name][..., :3] = (255, 140, 160)      # constant colour: a blurred non-premultiplied RGB gave a grey halo
-    for stale in ("ear_L", "ear_R", "hair_side_L", "hair_side_R", "hair_bangs", "ears", "head_base"):
+    for stale in ("ear_L", "ear_R", "hair_front", "ears", "head_base"):
         (OUT / f"{stale}.png").unlink(missing_ok=True)
     for name in ORDER:
         Image.fromarray(layers[name], "RGBA").save(OUT / f"{name}.png")

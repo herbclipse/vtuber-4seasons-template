@@ -266,6 +266,10 @@
         <div class="slider-head"><span data-i18n="micSens"></span><span id="micSensVal">180%</span></div>
         <input id="micSensSlider" type="range" min="30" max="400" value="180" />
       </div>
+      <div class="slider-row">
+        <div class="slider-head"><span data-i18n="blinkSens"></span><span id="blinkSensVal">100%</span></div>
+        <input id="blinkSensSlider" type="range" min="40" max="160" value="100" />
+      </div>
     </div>
 
     <div>
@@ -369,7 +373,7 @@
 
     const LAYER_NAMES = [
       "body", "hair_back", "face_base", "blush_L", "blush_R", "nose",
-      "hair_front",
+      "hair_side_L", "hair_side_R", "hair_bangs",
       "sclera_L", "sclera_R",
       "iris_L", "iris_R",
       "eyelash_L", "eyelash_R",
@@ -381,7 +385,8 @@
     const rawImages = {};
     const tintedCache = {};
     const canvas = document.getElementById("stage");
-    const ctx = canvas.getContext("2d");
+    let ctx = canvas.getContext("2d");
+    const mainCtx = ctx;
     const fpsBadge = document.getElementById("fpsBadge");
 
     class Spring {
@@ -441,6 +446,9 @@
       flip: params.get("flip") === "1" || CFG.flip === true,
       lang: params.get("lang") || CFG.language || "",
       micDeviceId: "",
+      mouthWide: 0,
+      browL: 0, browR: 0,
+      blinkSens: 1,
     };
 
     // ---- Autosave (localStorage). URL parameters always win over saved values. ----
@@ -462,6 +470,7 @@
       if (!params.has("lang") && !CFG.language && typeof saved.lang === "string") state.lang = saved.lang;
       if (num(saved.micSensitivity)) state.micSensitivity = saved.micSensitivity;
       if (typeof saved.micDeviceId === "string") state.micDeviceId = saved.micDeviceId;
+      if (num(saved.blinkSens)) state.blinkSens = saved.blinkSens;
     }
     const YAW_RANGE = 2;   // head turn range (2x the original +-1)
     function snapshotSettings() {
@@ -470,7 +479,7 @@
         accessories: [...state.accessories], deskMode: state.deskMode,
         windStrength: state.windStrength, physicsScale: state.physicsScale,
         zoom: state.zoom, flip: state.flip, lang: state.lang,
-        micSensitivity: state.micSensitivity, micDeviceId: state.micDeviceId,
+        micSensitivity: state.micSensitivity, micDeviceId: state.micDeviceId, blinkSens: state.blinkSens,
       };
     }
     let lastSaved = JSON.stringify(saved && Object.keys(saved).length ? saved : {});
@@ -487,7 +496,7 @@
       ko: {
         title: "4계절 2D 버튜버 템플릿 (Pro)", seasonH: "계절 테마 (1~4)", spring: "🌸 봄", summer: "☀️ 여름", autumn: "🍂 가을", winter: "❄️ 겨울",
         trackH: "트래킹 (웹캠 · 마이크)", cam: "📷 웹캠 추적 [C]", camOn: "🔴 웹캠 ON", camLoading: "⏳ 로딩중...", mic: "🎤 마이크 [M]", micOn: "🔴 마이크 ON",
-        autoTalk: "테스트 말하기", autoBlink: "자동 깜빡임", micDefault: "기본 마이크", micSens: "마이크 감도",
+        autoTalk: "테스트 말하기", autoBlink: "자동 깜빡임", micDefault: "기본 마이크", micSens: "마이크 감도", blinkSens: "눈 감김 감도 (웹캠)",
         colorH: "색상 커스터마이징", hair: "머리색", eye: "눈동자색", cOrig: "원본", cPink: "핑크", cLav: "라벤더", cSky: "하늘", cBrown: "브라운", cDark: "다크",
         cRuby: "루비", cSapphire: "사파이어", cEmerald: "에메랄드", cGold: "골드", cViolet: "바이올렛", cPick: "직접 선택",
         accH: "소품 & 방송 연출", accCat: "🐱 고양이귀", accGlasses: "👓 안경", accHeadset: "🎧 헤드셋", accRibbon: "🎀 리본", accMic: "🎙️ 마이크", desk: "🎹 책상/손",
@@ -503,7 +512,7 @@
       en: {
         title: "4-Season 2D VTuber Template (Pro)", seasonH: "Season (1-4)", spring: "🌸 Spring", summer: "☀️ Summer", autumn: "🍂 Autumn", winter: "❄️ Winter",
         trackH: "Tracking (Webcam · Mic)", cam: "📷 Webcam tracking [C]", camOn: "🔴 Webcam ON", camLoading: "⏳ Loading...", mic: "🎤 Microphone [M]", micOn: "🔴 Mic ON",
-        autoTalk: "Test talk", autoBlink: "Auto blink", micDefault: "Default microphone", micSens: "Mic sensitivity",
+        autoTalk: "Test talk", autoBlink: "Auto blink", micDefault: "Default microphone", micSens: "Mic sensitivity", blinkSens: "Blink sensitivity (webcam)",
         colorH: "Colors", hair: "Hair", eye: "Eyes", cOrig: "Original", cPink: "Pink", cLav: "Lavender", cSky: "Sky", cBrown: "Brown", cDark: "Dark",
         cRuby: "Ruby", cSapphire: "Sapphire", cEmerald: "Emerald", cGold: "Gold", cViolet: "Violet", cPick: "Custom",
         accH: "Props & Stream", accCat: "🐱 Cat ears", accGlasses: "👓 Glasses", accHeadset: "🎧 Headset", accRibbon: "🎀 Ribbon", accMic: "🎙️ Mic", desk: "🎹 Desk/Hands",
@@ -519,7 +528,7 @@
       ja: {
         title: "4シーズン2D VTuberテンプレート (Pro)", seasonH: "季節テーマ (1〜4)", spring: "🌸 春", summer: "☀️ 夏", autumn: "🍂 秋", winter: "❄️ 冬",
         trackH: "トラッキング (Webカメラ・マイク)", cam: "📷 Webカメラ追跡 [C]", camOn: "🔴 カメラ ON", camLoading: "⏳ 読み込み中...", mic: "🎤 マイク [M]", micOn: "🔴 マイク ON",
-        autoTalk: "テスト発話", autoBlink: "自動まばたき", micDefault: "既定のマイク", micSens: "マイク感度",
+        autoTalk: "テスト発話", autoBlink: "自動まばたき", micDefault: "既定のマイク", micSens: "マイク感度", blinkSens: "まばたき感度 (カメラ)",
         colorH: "カラー", hair: "髪色", eye: "瞳の色", cOrig: "オリジナル", cPink: "ピンク", cLav: "ラベンダー", cSky: "スカイ", cBrown: "ブラウン", cDark: "ダーク",
         cRuby: "ルビー", cSapphire: "サファイア", cEmerald: "エメラルド", cGold: "ゴールド", cViolet: "バイオレット", cPick: "カスタム",
         accH: "小物・配信演出", accCat: "🐱 猫耳", accGlasses: "👓 メガネ", accHeadset: "🎧 ヘッドセット", accRibbon: "🎀 リボン", accMic: "🎙️ マイク", desk: "🎹 机/手",
@@ -594,7 +603,7 @@
     }
 
     function refreshTints() {
-      for (const n of ["hair_back", "hair_front"]) {
+      for (const n of ["hair_back", "hair_side_L", "hair_side_R", "hair_bangs"]) {
         tintedCache[n] = buildTintedLayer(n, state.hairColor, false);
       }
       for (const n of ["iris_L", "iris_R"]) {
@@ -696,7 +705,7 @@
     bindToggle("btnSleep", "sleep");
 
     // Mic Lip-Sync (device picker + level gauge)
-    let audioCtx = null, analyser = null, micStream = null, micData = null;
+    let audioCtx = null, analyser = null, micStream = null, micData = null, micFreq = null;
     const micSel = document.getElementById("micDevice");
     const micMeter = document.getElementById("micMeter");
     const micThr = document.getElementById("micThr");
@@ -720,7 +729,7 @@
       if (micStream) micStream.getTracks().forEach(tr => tr.stop());
       micStream = null;
       if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
-      analyser = null; micData = null;
+      analyser = null; micData = null; micFreq = null;
       document.getElementById("btnMic").classList.remove("live-on");
       updateLiveLabels();
     }
@@ -733,9 +742,11 @@
         if (audioCtx.state === "suspended") await audioCtx.resume();
         const src = audioCtx.createMediaStreamSource(micStream);
         analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 256;
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0.55;
         src.connect(analyser);
-        micData = new Uint8Array(analyser.frequencyBinCount);
+        micData = new Uint8Array(analyser.fftSize);
+        micFreq = new Uint8Array(analyser.frequencyBinCount);
         state.micActive = true;
         state.autoTalk = false;
         document.getElementById("btnAutoTalk").classList.remove("active");
@@ -765,7 +776,57 @@
       state.micSensitivity = Number(e.target.value) / 100;
       document.getElementById("micSensVal").textContent = e.target.value + "%";
     };
+    const blinkSensSlider = document.getElementById("blinkSensSlider");
+    blinkSensSlider.value = Math.round(state.blinkSens * 100);
+    document.getElementById("blinkSensVal").textContent = blinkSensSlider.value + "%";
+    blinkSensSlider.oninput = (e) => {
+      state.blinkSens = Number(e.target.value) / 100;
+      document.getElementById("blinkSensVal").textContent = e.target.value + "%";
+    };
     micThr.style.left = Math.min(100, state.micThreshold * 5 * 100) + "%";
+
+    // ===== PURE-HELPERS-BEGIN =====
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    // Vowel shape from the mic spectrum. Returns {open: 0..1 (jaw: F1 height), wide: -1..1 (lips: spread vs rounded)}.
+    // a(아): open, neutral · i(이): closed, spread · u(우): closed, rounded · e(에): mid, spread · o(오): mid, rounded
+    function estimateVowel(freq, sampleRate, fftSize) {
+      const hz = sampleRate / fftSize;
+      const pw = (v) => Math.pow(10, (v / 255 * 70 - 100) / 10);
+      const band = (lo, hi) => {
+        let e = 0, c = 0;
+        for (let i = Math.max(1, Math.round(lo / hz)); i <= Math.min(freq.length - 1, Math.round(hi / hz)); i++) { const p = pw(freq[i]); e += p; c += p * i * hz; }
+        return { e, c: e > 0 ? c / e : 0 };
+      };
+      const f1 = band(250, 1000).c;
+      // F2: strongest region between 750 and 3000 Hz after undoing the voice's natural -12 dB/oct tilt, smoothed over
+      // ~+-120 Hz so single harmonics are not mistaken for a formant.
+      const i0 = Math.round(Math.max(750, f1 * 1.6) / hz), i1 = Math.min(freq.length - 1, Math.round(3000 / hz)), k = Math.max(1, Math.round(120 / hz));
+      let best = -1e9, bi = i0;
+      for (let i = i0; i <= i1; i++) {
+        let a = 0;
+        for (let j = -k; j <= k; j++) a += pw(freq[Math.min(freq.length - 1, Math.max(0, i + j))]);
+        const sc = 10 * Math.log10(a + 1e-15) + 12 * Math.log2((i * hz) / 750);
+        if (sc > best) { best = sc; bi = i; }
+      }
+      const f2 = band(bi * hz - 200, bi * hz + 200).c;
+      return { open: clamp((f1 - 330) / 300, 0, 1), wide: clamp((f2 - 1350) / 650, -1, 1), f1, f2 };
+    }
+    // Per-user blink normaliser: learns this face's "open" level and "closed" peak, so narrow eyes are not read as closed.
+    function makeBlinkNorm() { return { base: null, peak: 0 }; }
+    function normBlink(st, v, sens) {
+      if (st.base === null) { st.base = v; st.peak = v + 0.3; }
+      st.base += (v - st.base) * (v < st.base ? 0.25 : 0.002);
+      st.peak += (v - st.peak) * (v > st.peak ? 0.3 : 0.0008);
+      const span = Math.max(0.28, st.peak - st.base);
+      return clamp(((v - st.base - 0.12 * span) / (0.7 * span)) * sens, 0, 1);
+    }
+    // Head pose from the 4x4 facial transformation matrix (column-major). Returned as the avatar should move when it
+    // mirrors the user: yaw > 0 = toward screen right, pitch > 0 = looking down, roll in degrees.
+    function headPoseFromMatrix(m) {
+      return { yaw: Math.atan2(m[2], m[10]), pitch: Math.asin(clamp(m[6] * PITCH_SIGN, -1, 1)), roll: (Math.atan2(m[4], m[5]) * 180) / Math.PI };
+    }
+    const PITCH_SIGN = 1;
+    // ===== PURE-HELPERS-END =====
 
     // Webcam Face Tracking (MediaPipe FaceLandmarker via CDN)
     let faceLandmarker = null;
@@ -777,6 +838,8 @@
       const btn = document.getElementById("btnCam");
       if (state.camActive) {
         state.camActive = false;
+        state.camMouth = null; state.browL = state.browR = 0;
+        state.targetYaw = state.targetPitch = state.targetRoll = 0; state.gazeX = state.gazeY = 0;
         btn.classList.remove("live-on");
         if (camStream) camStream.getTracks().forEach(tr => tr.stop());
         camStream = null;
@@ -803,6 +866,7 @@
         camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
         camVideo.srcObject = camStream;
         await camVideo.play();
+        resetCamCalibration();
         state.camActive = true;
         btn.classList.add("live-on");
         delete btn.dataset.loading;
@@ -815,30 +879,61 @@
     }
     document.getElementById("btnCam").onclick = toggleCam;
 
+    const blinkNormL = makeBlinkNorm(), blinkNormR = makeBlinkNorm();
+    let camNeutral = null, camNeutralAcc = null;
+    const camDebug = { yaw: 0, pitch: 0, roll: 0, rawBlinkL: 0, rawBlinkR: 0, frames: 0 };
+    let camTs = 0, camLastVideoTime = -1;
+    function resetCamCalibration() {
+      camNeutral = null; camNeutralAcc = { n: 0, yaw: 0, pitch: 0, roll: 0 };
+      blinkNormL.base = blinkNormR.base = null;
+    }
+    resetCamCalibration();
     function processWebcam(now) {
       if (!state.camActive || !faceLandmarker || camVideo.readyState < 2) return;
-      const res = faceLandmarker.detectForVideo(camVideo, now);
+      if (camVideo.currentTime === camLastVideoTime) return;        // no new camera frame yet
+      camLastVideoTime = camVideo.currentTime;
+      camTs = Math.max(camTs + 1, performance.now());               // MediaPipe needs strictly increasing timestamps
+      const res = faceLandmarker.detectForVideo(camVideo, camTs);
       if (res.facialTransformationMatrixes && res.facialTransformationMatrixes[0]) {
-        const m = res.facialTransformationMatrixes[0].data;
-        // Extract approximate yaw, pitch, roll from 4x4 rotation matrix
-        const yaw = Math.atan2(m[2], m[10]);
-        const pitch = Math.asin(-m[6]);
-        const roll = Math.atan2(m[4], m[5]);
-        state.targetYaw = Math.max(-YAW_RANGE, Math.min(YAW_RANGE, yaw * 4.4));
-        state.targetPitch = Math.max(-YAW_RANGE, Math.min(YAW_RANGE, pitch * 3.6));
-        state.targetRoll = Math.max(-18, Math.min(18, (roll * 180) / Math.PI));
-        state.gazeX = Math.max(-1, Math.min(1, state.targetYaw * 0.5));
-        state.gazeY = Math.max(-1, Math.min(1, state.targetPitch * 0.5));
+        const p = headPoseFromMatrix(res.facialTransformationMatrixes[0].data);
+        camDebug.frames++;
+        if (!camNeutral) {                       // first ~0.7 s = this user's neutral pose (camera may sit above/below/aside)
+          const a = camNeutralAcc; a.n++; a.yaw += p.yaw; a.pitch += p.pitch; a.roll += p.roll;
+          if (a.n >= 20) camNeutral = { yaw: a.yaw / a.n, pitch: a.pitch / a.n, roll: a.roll / a.n };
+        }
+        const n = camNeutral || { yaw: 0, pitch: 0, roll: 0 };
+        const yaw = p.yaw - n.yaw, pitch = p.pitch - n.pitch, roll = p.roll - n.roll;
+        camDebug.yaw = yaw; camDebug.pitch = pitch; camDebug.roll = roll;
+        state.targetYaw = clamp(yaw * 4.6, -YAW_RANGE, YAW_RANGE);        // ~25 deg of real turn = full turn
+        state.targetPitch = clamp(pitch * 4.6, -YAW_RANGE, YAW_RANGE);
+        state.targetRoll = clamp(roll, -20, 20);
+      }
+      const LM = res.faceLandmarks && res.faceLandmarks[0];
+      if (LM) {   // image-space check values (used by the automated tracking test)
+        camDebug.nx = (LM[1].x - (LM[234].x + LM[454].x) / 2) / Math.abs(LM[454].x - LM[234].x);
+        camDebug.ny = (LM[1].y - (LM[10].y + LM[152].y) / 2) / Math.abs(LM[152].y - LM[10].y);
       }
       if (res.faceBlendshapes && res.faceBlendshapes[0]) {
-        const cats = {};
-        for (const c of res.faceBlendshapes[0].categories) cats[c.categoryName] = c.score;
-        camBlinkL = Math.min(1, (cats.eyeBlinkLeft || 0) * 1.6);
-        camBlinkR = Math.min(1, (cats.eyeBlinkRight || 0) * 1.6);
-        if (!state.micActive && !state.autoTalk) {
-          state.mouthOpen = Math.min(1, (cats.jawOpen || 0) * 1.8);
-          state.vowelPhase = now * 0.012;
-        }
+        const c = {};
+        for (const k of res.faceBlendshapes[0].categories) c[k.categoryName] = k.score;
+        const g = (k) => c[k] || 0;
+        camDebug.rawBlinkL = g("eyeBlinkLeft"); camDebug.rawBlinkR = g("eyeBlinkRight");
+        let bl = normBlink(blinkNormL, g("eyeBlinkLeft"), state.blinkSens);
+        let br = normBlink(blinkNormR, g("eyeBlinkRight"), state.blinkSens);
+        if (Math.abs(bl - br) < 0.45) bl = br = (bl + br) / 2;             // only a clear difference counts as a wink
+        camBlinkL = bl; camBlinkR = br;
+        // eyes: real gaze from the eye blendshapes (mirrored), not from the head angle
+        state.gazeX = clamp(((g("eyeLookInLeft") + g("eyeLookOutRight")) - (g("eyeLookOutLeft") + g("eyeLookInRight"))) * 0.5, -1, 1);
+        state.gazeY = clamp(((g("eyeLookDownLeft") + g("eyeLookDownRight")) - (g("eyeLookUpLeft") + g("eyeLookUpRight"))) * 0.8, -1, 1);
+        // brows: up (+1) .. down (-1) per side
+        const bu = g("browInnerUp") * 0.6;
+        state.browL += (clamp((bu + g("browOuterUpLeft") - g("browDownLeft")) * 1.8, -1, 1) - state.browL) * 0.45;
+        state.browR += (clamp((bu + g("browOuterUpRight") - g("browDownRight")) * 1.8, -1, 1) - state.browR) * 0.45;
+        // mouth shape straight from the lips
+        const camOpen = clamp(g("jawOpen") * 1.7 + g("mouthFunnel") * 0.25, 0, 1);
+        const camWide = clamp((g("mouthSmileLeft") + g("mouthSmileRight")) * 0.6 + (g("mouthStretchLeft") + g("mouthStretchRight")) * 0.5
+          - g("mouthPucker") * 1.3 - g("mouthFunnel") * 0.9, -1, 1);
+        state.camMouth = { open: camOpen, wide: camWide };
       }
     }
 
@@ -1176,19 +1271,41 @@
       ctx.restore();
     }
 
-    function drawVowelMouth(cx, cy, openAmount, vowelPhase) {
+    // open: 0..1 jaw opening, wide: -1 (rounded: u/o) .. +1 (spread: i/e)
+    function drawVowelMouth(cx, cy, open, wide) {
       ctx.save();
-      const widthMod = 18 + Math.sin(vowelPhase) * 6 + openAmount * 5;
-      const heightMod = 4 + openAmount * 20;
+      const w = Math.max(7, 19 + wide * (wide > 0 ? 9 : 10) + open * 3);
+      const h = 2.5 + open * (19 - wide * 4);
       ctx.fillStyle = "#3a1e24"; ctx.strokeStyle = "#1a1a1a"; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.ellipse(cx, cy + openAmount * 6, widthMod, heightMod, 0, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.ellipse(cx, cy + open * 5, w, h, 0, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
-      if (openAmount > 0.35) {
+      if (open > 0.4) {
         ctx.fillStyle = "#e87a8a";
-        ctx.beginPath(); ctx.ellipse(cx, cy + openAmount * 12, widthMod * 0.58, heightMod * 0.48, 0, 0, Math.PI); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx, cy + open * 5 + h * 0.45, w * 0.58, h * 0.42, 0, 0, Math.PI); ctx.fill();
       }
       ctx.restore();
     }
+
+    // Column-strip warp that turns a layer like the front of a ball of radius R by `theta` radians: the middle slides,
+    // the side turning away compresses, the side turning toward the viewer widens slightly, the silhouette stays put.
+    function warpDraw(target, src, theta, R, cx, dx, dy) {
+      if (!src) return;
+      const N = 128, sw = 1024 / N, lim = Math.PI / 2 - 0.03;
+      const f = (x) => {
+        const u = (x - cx) / R;
+        if (u <= -1 || u >= 1) return x + dx;
+        return cx + dx + R * Math.sin(Math.max(-lim, Math.min(lim, Math.asin(u) + theta)));
+      };
+      let x0 = 0, d0 = Math.round(f(0));
+      for (let i = 1; i <= N; i++) {
+        const x1 = i * sw, d1 = Math.round(f(x1));      // integer edges: strips abut exactly (no seams, no double-blended alpha)
+        if (d1 > d0) target.drawImage(src, x0, 0, sw, 1024, d0, dy, d1 - d0, 1024);
+        x0 = x1; d0 = d1;
+      }
+    }
+    const mkCv = () => { const c = document.createElement("canvas"); c.width = 1024; c.height = 1024; return c; };
+    const featCv = mkCv(), fctx = featCv.getContext("2d");
+    const hairCv = mkCv(), hctx = hairCv.getContext("2d");
 
     function drawEmoteEffects(px, py, now) {
       if (state.angry) {
@@ -1245,6 +1362,10 @@
     const bctx = blushCv.getContext("2d");
 
     function render(now) {
+      requestAnimationFrame(render);
+      try { renderFrame(now); } catch (e) { if (!render.warned) { render.warned = true; console.error(e); } }
+    }
+    function renderFrame(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
@@ -1254,13 +1375,14 @@
         fpsFrames = 0; fpsLast = now;
       }
 
-      processWebcam(now);
+      try { processWebcam(now); } catch (e) { camDebug.lastError = String(e && e.message || e).slice(0, 200); }
 
       state.tapL *= Math.exp(-16 * dt);
       state.tapR *= Math.exp(-16 * dt);
 
       let voiceTarget = 0;
       if (!state.micActive) micMeter.style.width = "0%";
+      let micOpen = 0;
       if (state.micActive && analyser && micData) {
         analyser.getByteTimeDomainData(micData);
         let sum = 0;
@@ -1268,12 +1390,25 @@
         const rms = Math.sqrt(sum / micData.length);
         voiceTarget = Math.min(1, Math.max(0, (rms - state.micThreshold) * state.micSensitivity * 4.5));
         micMeter.style.width = Math.min(100, rms * 5 * 100) + "%";
-        state.mouthOpen += (voiceTarget - state.mouthOpen) * Math.min(1, dt * 24);
-        state.vowelPhase = now * 0.016;
+        if (voiceTarget > 0.04) {
+          analyser.getByteFrequencyData(micFreq);
+          const vw = estimateVowel(micFreq, audioCtx.sampleRate, analyser.fftSize);
+          micOpen = Math.min(1, voiceTarget * 1.6) * (0.3 + 0.7 * vw.open);
+          if (!state.camMouth) state.mouthWide += (vw.wide - state.mouthWide) * Math.min(1, dt * 16);
+        }
+      }
+      if (state.camActive && state.camMouth) {          // lips seen by the camera are the most accurate source
+        const tOpen = Math.max(state.camMouth.open, micOpen * 0.5);
+        state.mouthOpen += (tOpen - state.mouthOpen) * Math.min(1, dt * 26);
+        state.mouthWide += (state.camMouth.wide - state.mouthWide) * Math.min(1, dt * 20);
+      } else if (state.micActive) {
+        state.mouthOpen += (micOpen - state.mouthOpen) * Math.min(1, dt * 24);
       } else if (state.autoTalk) {
-        state.vowelPhase = now * 0.014;
         state.mouthOpen = Math.min(1, Math.max(0, Math.sin(now * 0.015) * 0.45 + Math.sin(now * 0.037) * 0.35 + 0.25));
+        state.mouthWide = Math.sin(now * 0.0041) * 0.9;
         voiceTarget = state.mouthOpen;
+      } else {
+        state.mouthOpen += (0 - state.mouthOpen) * Math.min(1, dt * 20);
       }
 
       const voiceBounceY = springs.voiceY.step(-voiceTarget * 10, dt);
@@ -1297,10 +1432,10 @@
       const hairTargetY = (Math.abs(pitch) * 8 + Math.sin(now * 0.0022) * 3 - voiceBounceY * 0.6) * pScale;
       const sideLX = springs.hairSideLX.step(hairTargetX, dt);
       const sideLY = springs.hairSideLY.step(hairTargetY, dt);
-      const sideRX = springs.hairSideRX.step(hairTargetX * 0.92 + windGust * 8, dt);
+      const sideRX = springs.hairSideRX.step(hairTargetX * 0.8 + windGust * 12 + Math.sin(now * 0.0031) * 2.5 * pScale, dt);
       const sideRY = springs.hairSideRY.step(hairTargetY, dt);
       const backX = springs.hairBackX.step(hairTargetX * 0.8, dt);
-      const bangsX = springs.bangsX.step((-yaw * 12 + windGust * 14) * pScale, dt);
+      const bangsX = springs.bangsX.step((-yaw * 6 + windGust * 14) * pScale, dt);
       const accSway = springs.accessory.step((-yaw * 14 + windGust * 16) * pScale, dt);
       const scarfSway = springs.scarf.step((-yaw * 18 + windGust * 26) * pScale, dt);
 
@@ -1333,126 +1468,104 @@
 
       // 1b. Back hair: BEHIND the neck and body (drawn first, with the head transform), so it never covers the neck.
       ctx.save();
-      ctx.translate(512 + yaw * 10, 615 + pitch * 8 + breath + voiceBounceY);
+      ctx.translate(512 + yaw * 5, 615 + pitch * 4 + breath + voiceBounceY);
       ctx.rotate((roll * Math.PI) / 180);
       ctx.translate(-512, -615);
-      drawCurvedHair(getImg("hair_back"), 130, 706, yaw * 12, pitch * 8, (sideLX + sideRX) / 2, sideLY, 170);
+      drawCurvedHair(getImg("hair_back"), 130, 706, -yaw * 5, -pitch * 2, backX, sideLY, 170, 520);
       ctx.restore();
 
       // 2. Body / Illustrated Seasonal Outfit (follows head yaw/pitch subtly for organic neck connection)
       ctx.save();
-      ctx.translate(yaw * 5, breath * 0.65 + pitch * 4 + voiceBounceY * 0.35);
+      ctx.translate(yaw * 3, breath * 0.65 + pitch * 2 + voiceBounceY * 0.35);
       const outfitImg = rawImages[`outfit_${state.season}`] || rawImages.body;
       if (outfitImg) ctx.drawImage(outfitImg, 0, 0);
       // Subtle chin shadow on the neck (tucked right under jawline, never overlapping collar)
       ctx.save();
       ctx.fillStyle = "rgba(195, 180, 185, 0.14)";
       ctx.beginPath();
-      ctx.ellipse(512 + yaw * 12, 636 + pitch * 8, 48, 16, 0, 0, Math.PI * 2);
+      ctx.ellipse(512 + yaw * 14, 640 + pitch * 6, 48, 16, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
       ctx.restore();
 
       // 3. 2.5D Head Turn Group (Yaw / Pitch / Roll) - tightly welded skull with natural parallax
       ctx.save();
-      ctx.translate(512 + yaw * 10, 615 + pitch * 8 + breath + voiceBounceY);
+      ctx.translate(512 + yaw * 5, 615 + pitch * 4 + breath + voiceBounceY);
       ctx.rotate((roll * Math.PI) / 180);
       ctx.translate(-512, -615);
 
       // Back hair (anchored to skull, subtle opposite shift so no gap ever opens)
-      const headM = ctx.getTransform();
+      // Head turn = each layer is warped like a surface on a turning ball: the middle slides, the silhouette stays.
+      // Features slide the most, hair a bit less, the skin outline least, back hair the other way.
+      const px = yaw * 31, py = pitch * 12;                 // where the face centre ends up (anchor for overlays)
+      const HX = yaw * 4, FT = yaw * 0.18, FR = 180;        // features turn up to ~21 degrees
 
-      // Face plane. Overlays (accessories/emotes) use the full parallax shift; facial features live inside the
-      // face transform so they foreshorten with the skull and never slide off the cheek at large turn angles.
-      const px = yaw * 22;
-      const py = pitch * 14;
-      // Skin moves rigidly with the hair roots (same translation, no scaling) so the hair/skin seam never opens.
-      ctx.save();
-      ctx.translate(yaw * 12, pitch * 8);
-      if (rawImages.face_base) ctx.drawImage(rawImages.face_base, 0, jawDrop * 0.25);
-      ctx.restore();
-      ctx.save();
-      const faceScaleX = 1 - Math.abs(yaw) * 0.055;
-      const faceScaleY = 1 - Math.abs(pitch) * 0.04;
-      ctx.translate(512 + yaw * 12, 450 + pitch * 8);
-      ctx.scale(faceScaleX, faceScaleY);
-      ctx.translate(-512, -450);
-      {
-      const px = yaw * 6, py = pitch * 5;
-      // cheeks follow the skin, the nose sits closer to the viewer so it travels a bit more (correct depth order)
-      {
-        // blush is clipped to the skin at its CURRENT position, so it can never spill onto hair or background
-        const fm = ctx.getTransform();
-        bctx.setTransform(1, 0, 0, 1, 0, 0);
-        bctx.globalCompositeOperation = "source-over";
-        bctx.clearRect(0, 0, 1024, 1024);
-        bctx.setTransform(fm);
-        for (const side of ["L", "R"]) { const bl = rawImages[`blush_${side}`]; if (bl) bctx.drawImage(bl, px * 0.9, py * 0.9); }
-        bctx.setTransform(1, 0, 0, 1, 0, 0);
-        bctx.globalCompositeOperation = "destination-in";
-        bctx.setTransform(headM);
-        bctx.translate(yaw * 12, pitch * 8);
-        if (rawImages.face_base) bctx.drawImage(rawImages.face_base, 0, jawDrop * 0.25);
-        bctx.setTransform(1, 0, 0, 1, 0, 0);
-        bctx.globalCompositeOperation = "source-over";
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(blushCv, 0, 0); ctx.restore();
-      }
-      if (rawImages.nose) ctx.drawImage(rawImages.nose, px * 1.3, py * 1.15);
+      warpDraw(mainCtx, rawImages.face_base, yaw * 0.07, FR, 512, HX, pitch * 4 + jawDrop * 0.25);
 
-      const irisX = (state.gazeX + state.saccadeX) * 10;
-      const irisY = (state.gazeY + state.saccadeY) * 7;
+      // --- facial features, drawn in rest coordinates on an offscreen canvas, then warped as one sheet ---
+      fctx.setTransform(1, 0, 0, 1, 0, 0);
+      fctx.clearRect(0, 0, 1024, 1024);
+      bctx.setTransform(1, 0, 0, 1, 0, 0);
+      bctx.globalCompositeOperation = "source-over";
+      bctx.clearRect(0, 0, 1024, 1024);
+      for (const side of ["L", "R"]) { const bl = rawImages[`blush_${side}`]; if (bl) bctx.drawImage(bl, 0, 0); }
+      bctx.globalCompositeOperation = "destination-in";      // blush only where there is skin
+      if (rawImages.face_base) bctx.drawImage(rawImages.face_base, 0, 0);
+      bctx.globalCompositeOperation = "source-over";
+      fctx.drawImage(blushCv, 0, 0);
 
-      for (const side of ["L", "R"]) {
-        const cx = side === "L" ? 426 : 598;
-        const blink = side === "L" ? state.blinkL : state.blinkR;
-        const farFactor = side === "L" ? Math.max(0, -yaw) : Math.max(0, yaw);
-        const eyeScaleX = 1 - farFactor * 0.14;
-
-        if (blink > 0.65) {
+      ctx = fctx;
+      try {
+        if (rawImages.nose) ctx.drawImage(rawImages.nose, yaw * 3, pitch * 1.5);
+        const irisX = (state.gazeX + state.saccadeX) * 11;
+        const irisY = (state.gazeY + state.saccadeY) * 7;
+        for (const side of ["L", "R"]) {
+          const cx = side === "L" ? 426 : 598;
+          const blink = side === "L" ? state.blinkL : state.blinkR;
+          if (blink > 0.65) {
+            drawEyeClosedArc(cx, 454, state.happy, state.sleep);
+          } else {
+            ctx.save();
+            ctx.translate(cx, 452); ctx.scale(1, 1 - blink * 0.85); ctx.translate(-cx, -452);
+            if (rawImages[`sclera_${side}`]) ctx.drawImage(rawImages[`sclera_${side}`], 0, 0);
+            const irisImg = getImg(`iris_${side}`);
+            if (irisImg) ctx.drawImage(irisImg, irisX, irisY);
+            if (rawImages[`eyelash_${side}`]) ctx.drawImage(rawImages[`eyelash_${side}`], 0, 0);
+            ctx.restore();
+          }
+        }
+        // Eyebrows: webcam drives each brow (raise / lower + tilt); otherwise the expression buttons do
+        for (const [side, cx, sgn] of [["L", 426, 1], ["R", 598, -1]]) {
+          const img = rawImages[`eyebrow_${side}`];
+          if (!img) continue;
+          const camV = state.camActive ? (side === "L" ? state.browL : state.browR) : 0;
+          let dy = -camV * 11, ang = (camV < 0 ? -camV * 0.2 : -camV * 0.06) * sgn;
+          if (state.angry) { dy += 10; ang += 0.22 * sgn; }
+          else if (state.happy) dy -= 8;
+          else if (!state.camActive) dy -= state.blinkL * 2;
           ctx.save();
-          ctx.translate(cx + px, 454 + py);
-          ctx.scale(eyeScaleX, 1);
-          ctx.translate(-(cx + px), -(454 + py));
-          drawEyeClosedArc(cx + px, 454 + py, state.happy, state.sleep);
+          ctx.translate(cx, 384 + dy); ctx.rotate(ang); ctx.translate(-cx, -(384 + dy));
+          ctx.drawImage(img, 0, dy);
           ctx.restore();
+        }
+        if (state.mouthOpen < 0.08) {
+          if (rawImages.mouth_closed) ctx.drawImage(rawImages.mouth_closed, 0, 0);
         } else {
-          ctx.save();
-          ctx.translate(cx + px, 452 + py);
-          ctx.scale(eyeScaleX, 1 - blink * 0.85);
-          ctx.translate(-(cx + px), -(452 + py));
-          if (rawImages[`sclera_${side}`]) ctx.drawImage(rawImages[`sclera_${side}`], px, py);
-          const irisImg = getImg(`iris_${side}`);
-          if (irisImg) ctx.drawImage(irisImg, px + irisX, py + irisY);
-          if (rawImages[`eyelash_${side}`]) ctx.drawImage(rawImages[`eyelash_${side}`], px, py);
-          ctx.restore();
+          drawVowelMouth(512, 581, state.mouthOpen, state.mouthWide);
         }
-      }
+      } finally { ctx = mainCtx; }
+      warpDraw(mainCtx, featCv, FT, FR, 512, HX, pitch * 11);
 
-      // Eyebrows
-      const browDY = state.happy ? -8 : (state.angry ? 10 : -state.blinkL * 2);
-      if (state.angry) {
-        for (const [side, cx, ang] of [["L", 426, 0.22], ["R", 598, -0.22]]) {
-          ctx.save();
-          ctx.translate(cx + px, 384 + py + browDY); ctx.rotate(ang); ctx.translate(-(cx + px), -(384 + py + browDY));
-          if (rawImages[`eyebrow_${side}`]) ctx.drawImage(rawImages[`eyebrow_${side}`], px, py + browDY);
-          ctx.restore();
-        }
-      } else {
-        if (rawImages.eyebrow_L) ctx.drawImage(rawImages.eyebrow_L, px, py + browDY);
-        if (rawImages.eyebrow_R) ctx.drawImage(rawImages.eyebrow_R, px, py + browDY);
-      }
-
-      // Mouth
-      if (state.mouthOpen < 0.08) {
-        if (rawImages.mouth_closed) ctx.drawImage(rawImages.mouth_closed, px, py);
-      } else {
-        drawVowelMouth(512 + px, 581 + py, state.mouthOpen, state.vowelPhase);
-      }
-      }
-      ctx.restore();
-
-      // Front hair: one layer (bangs + side locks), so strands are never cut by a layer border. Ears sit behind it.
-      drawCurvedHair(getImg("hair_front"), 130, 706, yaw * 12, pitch * 8, (sideLX + sideRX) / 2, sideLY, 170);
+      // --- front hair: side locks + bangs sway separately (own springs), then follow the head as one warped sheet ---
+      hctx.setTransform(1, 0, 0, 1, 0, 0);
+      hctx.clearRect(0, 0, 1024, 1024);
+      ctx = hctx;
+      try {
+        drawCurvedHair(getImg("hair_side_L"), 130, 706, 0, 0, sideLX, sideLY, 170, 430);
+        drawCurvedHair(getImg("hair_side_R"), 130, 706, 0, 0, sideRX, sideRY, 170, 430);
+        drawCurvedHair(getImg("hair_bangs"), 130, 470, 0, 0, bangsX * 0.5, 0, 110, 300);
+      } finally { ctx = mainCtx; }
+      warpDraw(mainCtx, hairCv, yaw * 0.085, 238, 512, HX, pitch * 6);
 
       drawAccessories(px, py, accSway, yaw);
       drawEmoteEffects(px, py, now);
@@ -1462,7 +1575,6 @@
       if (state.deskMode) drawDeskAndHands(voiceBounceY);
       updateAndDrawParticles(dt, now, "front", windGust);
 
-      requestAnimationFrame(render);
     }
 
     let loaded = 0;
