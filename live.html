@@ -1452,9 +1452,15 @@
               if (sheet) ctx.drawImage(sheet, x0, eyeBand[0], 212, eyeBand[1], x0, eyeBand[0], 212, eyeBand[1]);
             } else {
               ctx.translate(cx, M.eyeY); ctx.scale(1, 1 - blink * 0.9); ctx.translate(-cx, -M.eyeY);
-              if (rawImages[`sclera_${side}`]) ctx.drawImage(rawImages[`sclera_${side}`], 0, 0);
-              const irisImg = getImg(`iris_${side}`);
-              if (irisImg) ctx.drawImage(irisImg, irisX, irisY);
+              // the iris only shows inside the white of the eye: nothing of it may ride over the lid or the lashes
+              const ex = cx - 110, ey0 = M.eyeY - 90, sc = rawImages[`sclera_${side}`], irisImg = getImg(`iris_${side}`);
+              bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.globalCompositeOperation = "source-over";
+              bctx.clearRect(ex, ey0, 220, 180);
+              if (sc) bctx.drawImage(sc, ex, ey0, 220, 180, ex, ey0, 220, 180);
+              bctx.globalCompositeOperation = "source-atop";
+              if (irisImg) bctx.drawImage(irisImg, ex, ey0, 220, 180, ex + irisX, ey0 + irisY, 220, 180);
+              bctx.globalCompositeOperation = "source-over";
+              ctx.drawImage(blushCv, ex, ey0, 220, 180, ex, ey0, 220, 180);
               if (rawImages[`eyelash_${side}`]) ctx.drawImage(rawImages[`eyelash_${side}`], 0, 0);
             }
             ctx.restore();
