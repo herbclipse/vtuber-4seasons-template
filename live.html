@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <title>4계절 2D 버튜버 HTML 템플릿 (BOOTH Edition)</title>
+  <title>4계절 2D 버튜버 HTML 템플릿 (BOOTH Pro Edition)</title>
   <script src="./config.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -14,8 +14,8 @@
       min-height: 100vh;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      gap: 20px;
+      padding: 16px;
+      gap: 18px;
       overflow-x: hidden;
     }
     body.obs-mode {
@@ -49,15 +49,14 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     canvas {
-      width: 600px;
-      height: 600px;
+      width: 580px;
+      height: 580px;
       border-radius: 14px;
       cursor: crosshair;
       display: block;
-      /* Checkerboard behind transparent canvas in edit mode */
       background-image:
         linear-gradient(45deg, #232734 25%, transparent 25%),
         linear-gradient(-45deg, #232734 25%, transparent 25%),
@@ -66,70 +65,57 @@
       background-size: 24px 24px;
       background-position: 0 0, 0 12px, 12px -12px, -12px 0;
     }
-    body.obs-mode canvas {
-      background-image: none !important;
-    }
+    body.obs-mode canvas { background-image: none !important; }
     .fps-badge {
       position: absolute;
       top: 24px;
       left: 24px;
-      background: rgba(18, 20, 26, 0.75);
+      background: rgba(18, 20, 26, 0.78);
       backdrop-filter: blur(6px);
       color: #7ee787;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid rgba(126, 231, 135, 0.3);
       pointer-events: none;
     }
-    .hint { font-size: 12px; color: #9aa0a6; text-align: center; }
+    .hint { font-size: 11.5px; color: #9aa0a6; text-align: center; }
 
     .panel {
-      width: 350px;
+      width: 370px;
       background: #1c1f28;
       border: 1px solid #2e3342;
       border-radius: 18px;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 13px;
-      max-height: 92vh;
+      gap: 12px;
+      max-height: 94vh;
       overflow-y: auto;
     }
-    h1 { font-size: 15.5px; font-weight: 700; color: #fff; }
+    h1 { font-size: 15px; font-weight: 700; color: #fff; }
     h2 {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: #8b949e;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
     }
-    .season-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .bg-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .btn-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+
     button {
       background: #272b36;
       color: #e6edf3;
       border: 1px solid #373d4d;
-      border-radius: 9px;
-      padding: 8px 6px;
-      font-size: 12px;
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 11.5px;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.14s;
     }
     button:hover { background: #323746; }
     button.active {
@@ -138,7 +124,7 @@
       color: #fff;
       font-weight: 600;
     }
-    button.mic-on {
+    button.live-on {
       background: #da3633;
       border-color: #f85149;
       color: #fff;
@@ -149,52 +135,91 @@
     .season-btn.active[data-season="autumn"] { background: #d97736; border-color: #f2994a; }
     .season-btn.active[data-season="winter"] { background: #5b7bb4; border-color: #85a5e0; }
 
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .swatches { display: flex; gap: 4px; align-items: center; }
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #3d4352;
+      cursor: pointer;
+      padding: 0;
+    }
+    .swatch.active { border-color: #fff; transform: scale(1.12); }
+    input[type="color"] {
+      width: 24px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
     .slider-row {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      font-size: 12px;
+      gap: 3px;
+      font-size: 11.5px;
       color: #c9d1d9;
     }
     .slider-head { display: flex; justify-content: space-between; }
     input[type="range"] { width: 100%; accent-color: #4f7cff; }
+
     .obs-btn {
       width: 100%;
       background: #238636;
       border-color: #2ea043;
       font-weight: 600;
-      padding: 9px;
+      padding: 8px;
+      margin-bottom: 6px;
     }
     .obs-btn:hover { background: #2ea043; }
+    .copy-btn {
+      width: 100%;
+      background: #8957e5;
+      border-color: #a371f7;
+      font-weight: 600;
+      padding: 8px;
+      margin-bottom: 6px;
+    }
+    .copy-btn:hover { background: #986ee2; }
     .dl-btn {
       display: block;
-      margin-top: 7px;
       text-align: center;
       background: #2d323e;
       color: #e6edf3;
       border: 1px solid #3d4352;
-      border-radius: 9px;
-      padding: 9px;
-      font-size: 12.5px;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
       font-weight: 600;
       text-decoration: none;
     }
     .dl-btn:hover { background: #383f4e; }
+    #camVideo { display: none; }
   </style>
 </head>
 <body>
+  <video id="camVideo" autoplay playsinline muted></video>
   <div class="stage-wrap">
     <div class="fps-badge" id="fpsBadge">-- FPS</div>
     <canvas id="stage" width="1024" height="1024"></canvas>
-    <div class="hint">단축키: 1~4 계절 · Q/W/E/R 표정 · M 마이크 · H OBS 모드</div>
+    <div class="hint">마우스/웹캠 2.5D 고개 회전 · 단축키: 1~4 계절 · Q~I 표정 · M 마이크 · C 웹캠 · H OBS</div>
   </div>
 
   <div class="panel">
-    <h1>4계절 2D 버튜버 템플릿</h1>
+    <h1>4계절 2D 버튜버 템플릿 (Pro)</h1>
 
     <div>
       <h2>계절 테마 (1~4)</h2>
-      <div class="season-grid">
+      <div class="grid-4">
         <button class="season-btn active" data-season="spring">🌸 봄</button>
         <button class="season-btn" data-season="summer">☀️ 여름</button>
         <button class="season-btn" data-season="autumn">🍂 가을</button>
@@ -203,52 +228,92 @@
     </div>
 
     <div>
-      <h2>마이크 & 립싱크</h2>
-      <div class="btn-grid">
-        <button id="btnMic">🎤 마이크 연동 (M)</button>
+      <h2>트래킹 (웹캠 · 마이크)</h2>
+      <div class="grid-2">
+        <button id="btnCam">📷 웹캠 추적 [C]</button>
+        <button id="btnMic">🎤 마이크 [M]</button>
         <button id="btnAutoTalk">테스트 말하기</button>
+        <button id="btnAutoBlink" class="active">자동 깜빡임</button>
       </div>
-    </div>
-
-    <div class="slider-row">
-      <div class="slider-head"><span>마이크 감도</span><span id="micSensVal">1.8x</span></div>
-      <input id="micSensSlider" type="range" min="5" max="40" value="18" />
     </div>
 
     <div>
-      <h2>표정 · 모션 (Q/W/E/R)</h2>
-      <div class="btn-grid">
-        <button id="btnAutoBlink" class="active">자동 눈 깜빡임</button>
-        <button id="btnHappy">웃는 눈 [R]</button>
-        <button id="btnWinkL">왼쪽 윙크 [Q]</button>
-        <button id="btnWinkR">오른쪽 윙크 [W]</button>
-        <button id="btnAngry">화남 💢 [E]</button>
-        <button id="btnResetExpr">표정 초기화</button>
+      <h2>색상 커스터마이징</h2>
+      <div class="color-row">
+        <span>머리색</span>
+        <div class="swatches" id="hairSwatches">
+          <button class="swatch active" data-color="original" style="background:#ffffff" title="원본"></button>
+          <button class="swatch" data-color="#ffd1dc" style="background:#ffd1dc" title="핑크"></button>
+          <button class="swatch" data-color="#d8c8ff" style="background:#d8c8ff" title="라벤더"></button>
+          <button class="swatch" data-color="#bce3ff" style="background:#bce3ff" title="하늘"></button>
+          <button class="swatch" data-color="#d9b38c" style="background:#d9b38c" title="브라운"></button>
+          <button class="swatch" data-color="#4a4e5a" style="background:#4a4e5a" title="다크"></button>
+          <input type="color" id="hairPicker" value="#ffd1dc" title="직접 선택" />
+        </div>
+      </div>
+      <div class="color-row">
+        <span>눈동자색</span>
+        <div class="swatches" id="eyeSwatches">
+          <button class="swatch active" data-color="original" style="background:#2b2b2b" title="원본"></button>
+          <button class="swatch" data-color="#e04f6d" style="background:#e04f6d" title="루비"></button>
+          <button class="swatch" data-color="#3b82f6" style="background:#3b82f6" title="사파이어"></button>
+          <button class="swatch" data-color="#10b981" style="background:#10b981" title="에메랄드"></button>
+          <button class="swatch" data-color="#f59e0b" style="background:#f59e0b" title="골드"></button>
+          <button class="swatch" data-color="#8b5cf6" style="background:#8b5cf6" title="바이올렛"></button>
+          <input type="color" id="eyePicker" value="#3b82f6" title="직접 선택" />
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>소품 & 방송 연출</h2>
+      <div class="grid-3">
+        <button class="acc-btn" data-acc="cat">🐱 고양이귀</button>
+        <button class="acc-btn" data-acc="glasses">👓 안경</button>
+        <button class="acc-btn" data-acc="headset">🎧 헤드셋</button>
+        <button class="acc-btn" data-acc="ribbon">🎀 리본</button>
+        <button class="acc-btn" data-acc="mic">🎙️ 마이크</button>
+        <button id="btnDesk">🎹 책상/손</button>
+      </div>
+    </div>
+
+    <div>
+      <h2>감정 표정 (Q~I)</h2>
+      <div class="grid-4">
+        <button id="btnWinkL">윙크L [Q]</button>
+        <button id="btnWinkR">윙크R [W]</button>
+        <button id="btnAngry">화남 [E]</button>
+        <button id="btnHappy">웃음 [R]</button>
+        <button id="btnCry">눈물 [T]</button>
+        <button id="btnHeart">하트 [Y]</button>
+        <button id="btnShock">멘붕 [U]</button>
+        <button id="btnSleep">졸음 [I]</button>
       </div>
     </div>
 
     <div class="slider-row">
-      <div class="slider-head"><span>바람 세기 (머리카락 물리)</span><span id="windVal">35%</span></div>
+      <div class="slider-head"><span>바람 세기</span><span id="windVal">35%</span></div>
       <input id="windSlider" type="range" min="0" max="100" value="35" />
     </div>
 
     <div class="slider-row">
-      <div class="slider-head"><span>물리 탄성 (찰랑거림)</span><span id="physicsVal">100%</span></div>
+      <div class="slider-head"><span>물리 탄성</span><span id="physicsVal">100%</span></div>
       <input id="physicsSlider" type="range" min="30" max="160" value="100" />
     </div>
 
     <div class="slider-row">
-      <div class="slider-head"><span>수동 입 열림</span><span id="mouthVal">0%</span></div>
-      <input id="mouthSlider" type="range" min="0" max="100" value="0" />
+      <div class="slider-head"><span>수동 고개 좌우 (Yaw)</span><span id="yawVal">0%</span></div>
+      <input id="yawSlider" type="range" min="-100" max="100" value="0" />
     </div>
 
     <div>
-      <h2>배경 / OBS 방송 출력</h2>
-      <div class="bg-grid" style="margin-bottom:8px;">
+      <h2>OBS 출력 / 저장</h2>
+      <div class="grid-3" style="margin-bottom:6px;">
         <button class="bg-btn active" data-bg="season">계절 배경</button>
         <button class="bg-btn" data-bg="transparent">투명 (OBS)</button>
         <button class="bg-btn" data-bg="chroma">크로마키</button>
       </div>
+      <button id="btnCopyUrl" class="copy-btn">📋 현재 설정 OBS URL 복사</button>
       <button id="btnObs" class="obs-btn">OBS 방송용 UI 숨기기 (H)</button>
       <a href="./vtuber_4seasons_template.zip" download="vtuber_4seasons_template.zip" class="dl-btn">📦 원본 소스 + PSD + 리깅 ZIP 다운로드</a>
     </div>
@@ -259,50 +324,10 @@
     const params = new URLSearchParams(window.location.search);
 
     const SEASONS = {
-      spring: {
-        name: "봄",
-        bgTop: "#fff5f8",
-        bgBottom: "#ffe4ee",
-        particleType: "petal",
-        particleCount: 24,
-        windBias: 0.4,
-        outfitColor: "#f7bfd2",
-        outfitLine: "#231f20",
-        accentColor: "#ff7aa8",
-      },
-      summer: {
-        name: "여름",
-        bgTop: "#eaf7ff",
-        bgBottom: "#cdeeff",
-        particleType: "bokeh",
-        particleCount: 18,
-        windBias: 0.25,
-        outfitColor: "#7ec8f2",
-        outfitLine: "#1d242b",
-        accentColor: "#4da6e8",
-      },
-      autumn: {
-        name: "가을",
-        bgTop: "#fff4e6",
-        bgBottom: "#f7dcc2",
-        particleType: "leaf",
-        particleCount: 20,
-        windBias: 0.55,
-        outfitColor: "#c88d55",
-        outfitLine: "#261c15",
-        accentColor: "#d95b26",
-      },
-      winter: {
-        name: "겨울",
-        bgTop: "#eef3fb",
-        bgBottom: "#d6e2f5",
-        particleType: "snow",
-        particleCount: 36,
-        windBias: 0.3,
-        outfitColor: "#8c2633",
-        outfitLine: "#1c181a",
-        accentColor: "#a83242",
-      },
+      spring: { name: "봄", bgTop: "#fff5f8", bgBottom: "#ffe4ee", particleType: "petal", particleCount: 24, windBias: 0.4, outfitColor: "#f7bfd2", outfitLine: "#231f20", accentColor: "#ff7aa8" },
+      summer: { name: "여름", bgTop: "#eaf7ff", bgBottom: "#cdeeff", particleType: "bokeh", particleCount: 18, windBias: 0.25, outfitColor: "#7ec8f2", outfitLine: "#1d242b", accentColor: "#4da6e8" },
+      autumn: { name: "가을", bgTop: "#fff4e6", bgBottom: "#f7dcc2", particleType: "leaf", particleCount: 20, windBias: 0.55, outfitColor: "#c88d55", outfitLine: "#261c15", accentColor: "#d95b26" },
+      winter: { name: "겨울", bgTop: "#eef3fb", bgBottom: "#d6e2f5", particleType: "snow", particleCount: 36, windBias: 0.3, outfitColor: "#8c2633", outfitLine: "#1c181a", accentColor: "#a83242" },
     };
 
     const LAYER_NAMES = [
@@ -315,17 +340,16 @@
       "mouth_closed"
     ];
 
-    const images = {};
+    const rawImages = {};
+    const tintedCache = {};
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d");
     const fpsBadge = document.getElementById("fpsBadge");
 
     class Spring {
       constructor(stiffness = 140, damping = 12) {
-        this.pos = 0;
-        this.vel = 0;
-        this.stiffness = stiffness;
-        this.damping = damping;
+        this.pos = 0; this.vel = 0;
+        this.stiffness = stiffness; this.damping = damping;
       }
       step(target, dt) {
         const force = (target - this.pos) * this.stiffness;
@@ -336,43 +360,53 @@
       }
     }
 
-    const initialSeason = SEASONS[params.get("season")] ? params.get("season") : (CFG.defaultSeason || "spring");
-    const initialBg = params.get("bg") || CFG.backgroundMode || "season";
-    const initialObs = params.get("obs") === "1" || CFG.startInObsMode === true;
+    const parseAcc = () => {
+      const p = params.get("acc");
+      if (p !== null) return new Set(p.split(",").filter(Boolean));
+      return new Set(Array.isArray(CFG.accessories) ? CFG.accessories : []);
+    };
 
     const state = {
-      season: initialSeason,
-      bgMode: initialBg, // "season" | "transparent" | "chroma"
+      season: SEASONS[params.get("season")] ? params.get("season") : (CFG.defaultSeason || "spring"),
+      bgMode: params.get("bg") || CFG.backgroundMode || "season",
+      hairColor: params.get("hair") ? (params.get("hair") === "original" ? "original" : "#" + params.get("hair").replace("#","")) : (CFG.hairColor || "original"),
+      eyeColor: params.get("eye") ? (params.get("eye") === "original" ? "original" : "#" + params.get("eye").replace("#","")) : (CFG.eyeColor || "original"),
+      accessories: parseAcc(),
+      deskMode: params.get("desk") === "1" || CFG.deskMode === true,
       autoBlink: true,
       autoTalk: false,
       micActive: false,
+      camActive: false,
       micSensitivity: CFG.micSensitivity ?? 1.8,
       micThreshold: CFG.micThreshold ?? 0.03,
-      winkL: false,
-      winkR: false,
-      happy: false,
-      angry: false,
-      windStrength: CFG.windStrength ?? 0.35,
-      physicsScale: CFG.physicsScale ?? 1.0,
+      winkL: false, winkR: false, happy: false, angry: false,
+      cry: false, heart: false, shock: false, sleep: false,
+      windStrength: params.get("wind") ? Number(params.get("wind")) / 100 : (CFG.windStrength ?? 0.35),
+      physicsScale: params.get("phys") ? Number(params.get("phys")) / 100 : (CFG.physicsScale ?? 1.0),
+      manualYaw: 0,
       mouthOpen: 0,
       vowelPhase: 0,
-      voiceBounce: 0,
-      targetX: 0,
-      targetY: 0,
+      targetYaw: 0,
+      targetPitch: 0,
+      targetRoll: 0,
+      gazeX: 0,
+      gazeY: 0,
       saccadeX: 0,
       saccadeY: 0,
       nextSaccadeAt: 0,
       blinkL: 0,
       blinkR: 0,
       nextBlinkAt: performance.now() + 1800,
+      tapL: 0,
+      tapR: 0,
     };
 
-    if (initialObs) document.body.classList.add("obs-mode");
+    if (params.get("obs") === "1" || CFG.startInObsMode) document.body.classList.add("obs-mode");
 
     const springs = {
-      headX: new Spring(110, 14),
-      headY: new Spring(110, 14),
-      headZ: new Spring(130, 13),
+      yaw: new Spring(120, 14),
+      pitch: new Spring(120, 14),
+      roll: new Spring(130, 13),
       hairSideLX: new Spring(85, 7.5),
       hairSideLY: new Spring(110, 9),
       hairSideRX: new Spring(85, 7.5),
@@ -384,47 +418,116 @@
       voiceY: new Spring(180, 12),
     };
 
+    // Offscreen tinting that preserves black lineart while coloring white hair or irises
+    function buildTintedLayer(name, hexColor, isIris = false) {
+      const src = rawImages[name];
+      if (!src) return null;
+      if (hexColor === "original") return src;
+
+      const off = document.createElement("canvas");
+      off.width = 1024; off.height = 1024;
+      const octx = off.getContext("2d");
+      octx.drawImage(src, 0, 0);
+
+      if (isIris) {
+        // Colorize mid-dark iris while keeping pure black pupil/outline and white catchlight
+        octx.globalCompositeOperation = "source-atop";
+        octx.fillStyle = hexColor;
+        octx.globalAlpha = 0.65;
+        octx.fillRect(0, 0, 1024, 1024);
+      } else {
+        // Multiply white hair fill with chosen tint; black ink (~20,20,20) stays dark!
+        octx.globalCompositeOperation = "multiply";
+        octx.fillStyle = hexColor;
+        octx.fillRect(0, 0, 1024, 1024);
+        octx.globalCompositeOperation = "destination-in";
+        octx.drawImage(src, 0, 0);
+      }
+      return off;
+    }
+
+    function refreshTints() {
+      for (const n of ["hair_back", "hair_side_L", "hair_side_R", "hair_bangs"]) {
+        tintedCache[n] = buildTintedLayer(n, state.hairColor, false);
+      }
+      for (const n of ["iris_L", "iris_R"]) {
+        tintedCache[n] = buildTintedLayer(n, state.eyeColor, true);
+      }
+    }
+
+    function getImg(name) {
+      return tintedCache[name] || rawImages[name];
+    }
+
     let particles = [];
     function initParticles(seasonKey) {
       const cfg = SEASONS[seasonKey];
       particles = Array.from({ length: cfg.particleCount }, () => ({
-        x: Math.random() * 1024,
-        y: Math.random() * 1024,
-        size: 6 + Math.random() * 10,
-        speedY: 28 + Math.random() * 48,
-        speedX: (Math.random() - 0.3) * 24,
-        rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 2.2,
-        phase: Math.random() * Math.PI * 2,
-        layer: Math.random() > 0.35 ? "back" : "front",
-        alpha: 0.45 + Math.random() * 0.45,
+        x: Math.random() * 1024, y: Math.random() * 1024,
+        size: 6 + Math.random() * 10, speedY: 28 + Math.random() * 48,
+        speedX: (Math.random() - 0.3) * 24, rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 2.2, phase: Math.random() * Math.PI * 2,
+        layer: Math.random() > 0.35 ? "back" : "front", alpha: 0.45 + Math.random() * 0.45,
       }));
     }
 
     function setSeason(seasonKey) {
       if (!SEASONS[seasonKey]) return;
       state.season = seasonKey;
-      document.querySelectorAll(".season-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.season === seasonKey);
-      });
+      document.querySelectorAll(".season-btn").forEach(b => b.classList.toggle("active", b.dataset.season === seasonKey));
       initParticles(seasonKey);
     }
     setSeason(state.season);
 
     function setBgMode(mode) {
       state.bgMode = mode;
-      document.querySelectorAll(".bg-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.bg === mode);
-      });
+      document.querySelectorAll(".bg-btn").forEach(b => b.classList.toggle("active", b.dataset.bg === mode));
     }
     setBgMode(state.bgMode);
 
-    document.querySelectorAll(".season-btn").forEach(btn => {
-      btn.onclick = () => setSeason(btn.dataset.season);
+    document.querySelectorAll(".season-btn").forEach(b => { b.onclick = () => setSeason(b.dataset.season); });
+    document.querySelectorAll(".bg-btn").forEach(b => { b.onclick = () => setBgMode(b.dataset.bg); });
+
+    // Color swatches
+    function bindColorGroup(containerId, pickerId, stateKey) {
+      const box = document.getElementById(containerId);
+      const picker = document.getElementById(pickerId);
+      const updateActive = (val) => {
+        box.querySelectorAll(".swatch").forEach(s => s.classList.toggle("active", s.dataset.color === val));
+      };
+      box.querySelectorAll(".swatch").forEach(s => {
+        s.onclick = () => {
+          state[stateKey] = s.dataset.color;
+          updateActive(state[stateKey]);
+          refreshTints();
+        };
+      });
+      picker.oninput = (e) => {
+        state[stateKey] = e.target.value;
+        updateActive("");
+        refreshTints();
+      };
+      updateActive(state[stateKey]);
+    }
+    bindColorGroup("hairSwatches", "hairPicker", "hairColor");
+    bindColorGroup("eyeSwatches", "eyePicker", "eyeColor");
+
+    // Accessories & Desk
+    document.querySelectorAll(".acc-btn").forEach(btn => {
+      const acc = btn.dataset.acc;
+      btn.classList.toggle("active", state.accessories.has(acc));
+      btn.onclick = () => {
+        if (state.accessories.has(acc)) state.accessories.delete(acc);
+        else state.accessories.add(acc);
+        btn.classList.toggle("active", state.accessories.has(acc));
+      };
     });
-    document.querySelectorAll(".bg-btn").forEach(btn => {
-      btn.onclick = () => setBgMode(btn.dataset.bg);
-    });
+    const btnDesk = document.getElementById("btnDesk");
+    btnDesk.classList.toggle("active", state.deskMode);
+    btnDesk.onclick = () => {
+      state.deskMode = !state.deskMode;
+      btnDesk.classList.toggle("active", state.deskMode);
+    };
 
     function bindToggle(id, key) {
       const el = document.getElementById(id);
@@ -437,28 +540,21 @@
     bindToggle("btnAutoTalk", "autoTalk");
     bindToggle("btnWinkL", "winkL");
     bindToggle("btnWinkR", "winkR");
-    bindToggle("btnHappy", "happy");
     bindToggle("btnAngry", "angry");
+    bindToggle("btnHappy", "happy");
+    bindToggle("btnCry", "cry");
+    bindToggle("btnHeart", "heart");
+    bindToggle("btnShock", "shock");
+    bindToggle("btnSleep", "sleep");
 
-    document.getElementById("btnResetExpr").onclick = () => {
-      for (const [id, key] of [["btnWinkL","winkL"],["btnWinkR","winkR"],["btnHappy","happy"],["btnAngry","angry"]]) {
-        state[key] = false;
-        document.getElementById(id).classList.remove("active");
-      }
-    };
-
-    // Web Audio API Microphone Lip-Sync
-    let audioCtx = null;
-    let analyser = null;
-    let micStream = null;
-    let micData = null;
-
+    // Mic Lip-Sync
+    let audioCtx = null, analyser = null, micStream = null, micData = null;
     async function toggleMic() {
       const btn = document.getElementById("btnMic");
       if (state.micActive) {
         state.micActive = false;
-        btn.classList.remove("mic-on");
-        btn.textContent = "🎤 마이크 연동 (M)";
+        btn.classList.remove("live-on");
+        btn.textContent = "🎤 마이크 [M]";
         if (micStream) micStream.getTracks().forEach(t => t.stop());
         micStream = null;
         return;
@@ -474,21 +570,115 @@
         state.micActive = true;
         state.autoTalk = false;
         document.getElementById("btnAutoTalk").classList.remove("active");
-        btn.classList.add("mic-on");
-        btn.textContent = "🔴 마이크 ON (끄기)";
+        btn.classList.add("live-on");
+        btn.textContent = "🔴 마이크 ON";
       } catch (err) {
         alert("마이크 권한이 필요합니다: " + err.message);
       }
     }
     document.getElementById("btnMic").onclick = toggleMic;
 
-    function toggleObsMode() {
-      document.body.classList.toggle("obs-mode");
+    // Webcam Face Tracking (MediaPipe FaceLandmarker via CDN)
+    let faceLandmarker = null;
+    let camStream = null;
+    const camVideo = document.getElementById("camVideo");
+    let camBlinkL = 0, camBlinkR = 0;
+
+    async function toggleCam() {
+      const btn = document.getElementById("btnCam");
+      if (state.camActive) {
+        state.camActive = false;
+        btn.classList.remove("live-on");
+        btn.textContent = "📷 웹캠 추적 [C]";
+        if (camStream) camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+        return;
+      }
+      btn.textContent = "⏳ 로딩중...";
+      try {
+        if (!faceLandmarker) {
+          const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
+          const fileset = await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+          faceLandmarker = await vision.FaceLandmarker.createFromOptions(fileset, {
+            baseOptions: {
+              modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+              delegate: "GPU"
+            },
+            runningMode: "VIDEO",
+            outputFaceBlendshapes: true,
+            outputFacialTransformationMatrixes: true,
+            numFaces: 1
+          });
+        }
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+        camVideo.srcObject = camStream;
+        await camVideo.play();
+        state.camActive = true;
+        btn.classList.add("live-on");
+        btn.textContent = "🔴 웹캠 ON";
+      } catch (err) {
+        btn.textContent = "📷 웹캠 추적 [C]";
+        alert("웹캠 추적 시작 실패 (권한 또는 네트워크 확인): " + err.message);
+      }
     }
+    document.getElementById("btnCam").onclick = toggleCam;
+
+    function processWebcam(now) {
+      if (!state.camActive || !faceLandmarker || camVideo.readyState < 2) return;
+      const res = faceLandmarker.detectForVideo(camVideo, now);
+      if (res.facialTransformationMatrixes && res.facialTransformationMatrixes[0]) {
+        const m = res.facialTransformationMatrixes[0].data;
+        // Extract approximate yaw, pitch, roll from 4x4 rotation matrix
+        const yaw = Math.atan2(m[2], m[10]);
+        const pitch = Math.asin(-m[6]);
+        const roll = Math.atan2(m[4], m[5]);
+        state.targetYaw = Math.max(-1, Math.min(1, yaw * 2.2));
+        state.targetPitch = Math.max(-1, Math.min(1, pitch * 2.2));
+        state.targetRoll = Math.max(-18, Math.min(18, (roll * 180) / Math.PI));
+        state.gazeX = state.targetYaw * 0.7;
+        state.gazeY = state.targetPitch * 0.7;
+      }
+      if (res.faceBlendshapes && res.faceBlendshapes[0]) {
+        const cats = {};
+        for (const c of res.faceBlendshapes[0].categories) cats[c.categoryName] = c.score;
+        camBlinkL = Math.min(1, (cats.eyeBlinkLeft || 0) * 1.6);
+        camBlinkR = Math.min(1, (cats.eyeBlinkRight || 0) * 1.6);
+        if (!state.micActive && !state.autoTalk) {
+          state.mouthOpen = Math.min(1, (cats.jawOpen || 0) * 1.8);
+          state.vowelPhase = now * 0.012;
+        }
+      }
+    }
+
+    function toggleObsMode() { document.body.classList.toggle("obs-mode"); }
     document.getElementById("btnObs").onclick = toggleObsMode;
+
+    // Copy OBS URL with all active customization parameters
+    document.getElementById("btnCopyUrl").onclick = async () => {
+      const u = new URL(window.location.href);
+      u.search = "";
+      u.searchParams.set("obs", "1");
+      u.searchParams.set("season", state.season);
+      u.searchParams.set("bg", state.bgMode);
+      if (state.hairColor !== "original") u.searchParams.set("hair", state.hairColor.replace("#", ""));
+      if (state.eyeColor !== "original") u.searchParams.set("eye", state.eyeColor.replace("#", ""));
+      if (state.accessories.size) u.searchParams.set("acc", [...state.accessories].join(","));
+      if (state.deskMode) u.searchParams.set("desk", "1");
+      u.searchParams.set("wind", Math.round(state.windStrength * 100));
+      u.searchParams.set("phys", Math.round(state.physicsScale * 100));
+      try {
+        await navigator.clipboard.writeText(u.toString());
+        const b = document.getElementById("btnCopyUrl");
+        b.textContent = "✅ 복사 완료! OBS에 붙여넣으세요";
+        setTimeout(() => { b.textContent = "📋 현재 설정 OBS URL 복사"; }, 2200);
+      } catch {
+        prompt("아래 주소를 복사하세요:", u.toString());
+      }
+    };
 
     window.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT") return;
+      state.tapL = 1;
       const k = e.key.toLowerCase();
       if (k === "1") setSeason("spring");
       else if (k === "2") setSeason("summer");
@@ -498,11 +688,15 @@
       else if (k === "w") document.getElementById("btnWinkR").click();
       else if (k === "e") document.getElementById("btnAngry").click();
       else if (k === "r") document.getElementById("btnHappy").click();
+      else if (k === "t") document.getElementById("btnCry").click();
+      else if (k === "y") document.getElementById("btnHeart").click();
+      else if (k === "u") document.getElementById("btnShock").click();
+      else if (k === "i") document.getElementById("btnSleep").click();
       else if (k === "m") toggleMic();
+      else if (k === "c") toggleCam();
       else if (k === "h") toggleObsMode();
     });
 
-    // Sliders init from config
     const windSlider = document.getElementById("windSlider");
     windSlider.value = Math.round(state.windStrength * 100);
     document.getElementById("windVal").textContent = windSlider.value + "%";
@@ -519,30 +713,28 @@
       document.getElementById("physicsVal").textContent = e.target.value + "%";
     };
 
-    const micSensSlider = document.getElementById("micSensSlider");
-    micSensSlider.value = Math.round(state.micSensitivity * 10);
-    document.getElementById("micSensVal").textContent = state.micSensitivity.toFixed(1) + "x";
-    micSensSlider.oninput = (e) => {
-      state.micSensitivity = Number(e.target.value) / 10;
-      document.getElementById("micSensVal").textContent = state.micSensitivity.toFixed(1) + "x";
+    const yawSlider = document.getElementById("yawSlider");
+    yawSlider.oninput = (e) => {
+      state.manualYaw = Number(e.target.value) / 100;
+      document.getElementById("yawVal").textContent = e.target.value + "%";
     };
 
-    const mouthSlider = document.getElementById("mouthSlider");
-    mouthSlider.oninput = () => {
-      state.autoTalk = false;
-      document.getElementById("btnAutoTalk").classList.remove("active");
-      state.mouthOpen = Number(mouthSlider.value) / 100;
-      document.getElementById("mouthVal").textContent = mouthSlider.value + "%";
-    };
-
+    canvas.addEventListener("mousedown", () => { state.tapR = 1; });
     canvas.addEventListener("mousemove", (e) => {
+      if (state.camActive) return;
       const rect = canvas.getBoundingClientRect();
-      state.targetX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
-      state.targetY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+      const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+      state.targetYaw = nx;
+      state.targetPitch = ny;
+      state.targetRoll = nx * 7;
+      state.gazeX = nx;
+      state.gazeY = ny;
     });
     canvas.addEventListener("mouseleave", () => {
-      state.targetX = 0;
-      state.targetY = 0;
+      if (state.camActive) return;
+      state.targetYaw = 0; state.targetPitch = 0; state.targetRoll = 0;
+      state.gazeX = 0; state.gazeY = 0;
     });
 
     function drawCurvedHair(img, yStart, yEnd, swayX, swayY, strips = 18) {
@@ -553,9 +745,7 @@
         const t = i / (strips - 1);
         const bend = Math.pow(t, 1.75);
         const sy = yStart + i * stripH;
-        const dx = swayX * bend;
-        const dy = swayY * Math.pow(t, 1.3);
-        ctx.drawImage(img, 0, sy, 1024, stripH + 0.8, dx, sy + dy, 1024, stripH + 0.8);
+        ctx.drawImage(img, 0, sy, 1024, stripH + 0.8, swayX * bend, sy + swayY * Math.pow(t, 1.3), 1024, stripH + 0.8);
       }
     }
 
@@ -566,100 +756,136 @@
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
       ctx.strokeStyle = cfg.outfitLine;
-
       if (seasonKey === "spring") {
         ctx.fillStyle = cfg.outfitColor;
-        ctx.beginPath();
-        ctx.moveTo(418, 694); ctx.lineTo(445, 1024); ctx.lineTo(130, 1024);
-        ctx.quadraticCurveTo(175, 775, 225, 750); ctx.quadraticCurveTo(335, 710, 418, 694);
-        ctx.fill(); ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(606, 694); ctx.lineTo(579, 1024); ctx.lineTo(894, 1024);
-        ctx.quadraticCurveTo(849, 775, 799, 750); ctx.quadraticCurveTo(689, 710, 606, 694);
-        ctx.fill(); ctx.stroke();
-
+        ctx.beginPath(); ctx.moveTo(418, 694); ctx.lineTo(445, 1024); ctx.lineTo(130, 1024);
+        ctx.quadraticCurveTo(175, 775, 225, 750); ctx.quadraticCurveTo(335, 710, 418, 694); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(606, 694); ctx.lineTo(579, 1024); ctx.lineTo(894, 1024);
+        ctx.quadraticCurveTo(849, 775, 799, 750); ctx.quadraticCurveTo(689, 710, 606, 694); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#fff";
-        for (const by of [820, 900, 980]) {
-          ctx.beginPath(); ctx.arc(432, by, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        }
+        for (const by of [820, 900, 980]) { ctx.beginPath(); ctx.arc(432, by, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       } else if (seasonKey === "summer") {
         ctx.fillStyle = cfg.outfitColor;
-        ctx.beginPath();
-        ctx.moveTo(400, 698); ctx.lineTo(350, 795); ctx.lineTo(488, 845);
-        ctx.lineTo(512, 820); ctx.lineTo(536, 845); ctx.lineTo(674, 795);
-        ctx.lineTo(624, 698); ctx.quadraticCurveTo(512, 795, 400, 698);
-        ctx.fill(); ctx.stroke();
-
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(372, 786); ctx.lineTo(485, 828);
-        ctx.moveTo(652, 786); ctx.lineTo(539, 828);
-        ctx.stroke();
-
-        ctx.strokeStyle = cfg.outfitLine;
-        ctx.lineWidth = 4;
-        ctx.fillStyle = "#ff7799";
-        ctx.beginPath();
-        ctx.moveTo(512, 828); ctx.lineTo(476, 808); ctx.lineTo(482, 848); ctx.closePath();
-        ctx.moveTo(512, 828); ctx.lineTo(548, 808); ctx.lineTo(542, 848); ctx.closePath();
-        ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(400, 698); ctx.lineTo(350, 795); ctx.lineTo(488, 845); ctx.lineTo(512, 820); ctx.lineTo(536, 845); ctx.lineTo(674, 795); ctx.lineTo(624, 698); ctx.quadraticCurveTo(512, 795, 400, 698); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(372, 786); ctx.lineTo(485, 828); ctx.moveTo(652, 786); ctx.lineTo(539, 828); ctx.stroke();
+        ctx.strokeStyle = cfg.outfitLine; ctx.lineWidth = 4; ctx.fillStyle = "#ff7799";
+        ctx.beginPath(); ctx.moveTo(512, 828); ctx.lineTo(476, 808); ctx.lineTo(482, 848); ctx.closePath();
+        ctx.moveTo(512, 828); ctx.lineTo(548, 808); ctx.lineTo(542, 848); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.arc(512, 828, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       } else if (seasonKey === "autumn") {
         ctx.fillStyle = cfg.outfitColor;
-        ctx.beginPath();
-        ctx.moveTo(406, 696); ctx.lineTo(512, 855); ctx.lineTo(618, 696);
-        ctx.quadraticCurveTo(720, 725, 795, 752); ctx.lineTo(830, 1024);
-        ctx.lineTo(194, 1024); ctx.lineTo(229, 752); ctx.quadraticCurveTo(304, 725, 406, 696);
-        ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(406, 696); ctx.lineTo(512, 855); ctx.lineTo(618, 696);
+        ctx.quadraticCurveTo(720, 725, 795, 752); ctx.lineTo(830, 1024); ctx.lineTo(194, 1024); ctx.lineTo(229, 752); ctx.quadraticCurveTo(304, 725, 406, 696); ctx.fill(); ctx.stroke();
       } else if (seasonKey === "winter") {
-        ctx.save();
-        ctx.translate(455, 735);
-        ctx.rotate(scarfSway * 0.012);
+        ctx.save(); ctx.translate(455, 735); ctx.rotate(scarfSway * 0.012);
         ctx.fillStyle = cfg.outfitColor;
-        ctx.beginPath();
-        ctx.roundRect(-28, 0, 72, 165, 16);
-        ctx.fill(); ctx.stroke();
-        for (let fx = -20; fx <= 36; fx += 14) {
-          ctx.beginPath(); ctx.moveTo(fx, 165); ctx.lineTo(fx + scarfSway * 0.25, 188); ctx.stroke();
-        }
+        ctx.beginPath(); ctx.roundRect(-28, 0, 72, 165, 16); ctx.fill(); ctx.stroke();
+        for (let fx = -20; fx <= 36; fx += 14) { ctx.beginPath(); ctx.moveTo(fx, 165); ctx.lineTo(fx + scarfSway * 0.25, 188); ctx.stroke(); }
         ctx.restore();
-
         ctx.fillStyle = cfg.accentColor;
-        ctx.beginPath();
-        ctx.ellipse(512, 702, 118, 52, 0, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(512, 702, 118, 52, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
       ctx.restore();
     }
 
-    function drawHeadAccessory(seasonKey, accSway) {
+    function drawAccessories(px, py, accSway, yaw) {
       ctx.save();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "#201c1d";
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = "#1e1b1c";
       ctx.lineJoin = "round";
-      if (seasonKey === "spring") {
-        ctx.translate(642 + accSway * 0.25, 295);
-        ctx.rotate(0.2 + accSway * 0.015);
-        ctx.fillStyle = "#ff9ec4";
-        for (let i = 0; i < 5; i++) {
-          ctx.rotate((Math.PI * 2) / 5);
-          ctx.beginPath(); ctx.ellipse(0, -14, 8, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Cat ears (bounce with head!)
+      if (state.accessories.has("cat")) {
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.translate(512 + side * 125 + yaw * 14 + accSway * 0.2, 178 + py * 0.4);
+          ctx.rotate(side * 0.28 + accSway * 0.008);
+          ctx.fillStyle = state.hairColor === "original" ? "#ffffff" : state.hairColor;
+          ctx.beginPath(); ctx.moveTo(-42, 30); ctx.lineTo(0, -56); ctx.lineTo(42, 30); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffb5c8";
+          ctx.beginPath(); ctx.moveTo(-22, 22); ctx.lineTo(0, -28); ctx.lineTo(22, 22); ctx.closePath();
+          ctx.fill();
+          ctx.restore();
         }
-        ctx.fillStyle = "#ffe57f";
-        ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      } else if (seasonKey === "summer") {
-        ctx.translate(378 + accSway * 0.25, 305);
-        ctx.rotate(-0.25 + accSway * 0.01);
-        ctx.fillStyle = "#56ccf2";
-        ctx.beginPath(); ctx.roundRect(-22, -7, 44, 14, 7); ctx.fill(); ctx.stroke();
-      } else if (seasonKey === "autumn") {
-        ctx.translate(455 + accSway * 0.2, 185);
-        ctx.rotate(-0.18 + accSway * 0.008);
-        ctx.fillStyle = "#b86b35";
-        ctx.beginPath(); ctx.ellipse(0, 0, 128, 52, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, -50); ctx.quadraticCurveTo(8, -68, 18, -64); ctx.stroke();
+      }
+
+      // Gaming headset
+      if (state.accessories.has("headset")) {
+        ctx.save();
+        ctx.strokeStyle = "#2b2f3a";
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.arc(512 + yaw * 12, 380 + py * 0.4, 196, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+        ctx.fillStyle = "#4f7cff";
+        ctx.strokeStyle = "#181a20";
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.roundRect(306 + yaw * 8, 405 + py * 0.4, 28, 86, 12); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(690 + yaw * 8, 405 + py * 0.4, 28, 86, 12); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Glasses
+      if (state.accessories.has("glasses")) {
+        ctx.save();
+        ctx.strokeStyle = "#22252a";
+        ctx.lineWidth = 4.5;
+        ctx.fillStyle = "rgba(200, 235, 255, 0.16)";
+        const lx = 426 + px, rx = 598 + px, ey = 452 + py;
+        ctx.beginPath(); ctx.roundRect(lx - 48, ey - 32, 96, 64, 16); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(rx - 48, ey - 32, 96, 64, 16); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(lx + 48, ey - 6); ctx.lineTo(rx - 48, ey - 6); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Hair ribbon
+      if (state.accessories.has("ribbon")) {
+        ctx.save();
+        ctx.translate(362 + yaw * 22 + accSway * 0.25, 285 + py * 0.5);
+        ctx.rotate(-0.35 + accSway * 0.012);
+        ctx.fillStyle = "#ff6b8b";
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-32,-22); ctx.lineTo(-28,22); ctx.closePath();
+        ctx.moveTo(0,0); ctx.lineTo(32,-22); ctx.lineTo(28,22); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawDeskAndHands(voiceBounce) {
+      ctx.save();
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = "#1d2026";
+      ctx.lineJoin = "round";
+
+      // Desk surface
+      ctx.fillStyle = "#2b303c";
+      ctx.beginPath(); ctx.rect(0, 885, 1024, 145); ctx.fill(); ctx.stroke();
+
+      // Keyboard
+      ctx.fillStyle = "#eceff4";
+      ctx.beginPath(); ctx.roundRect(350, 905, 320, 62, 10); ctx.fill(); ctx.stroke();
+
+      // Cute tapping hands (Bongo Cat style)
+      const ly = 895 + state.tapL * 14;
+      const ry = 895 + state.tapR * 14;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.ellipse(400, ly, 36, 26, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(620, ry, 36, 26, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Condenser mic in foreground if enabled
+      if (state.accessories.has("mic")) {
+        ctx.save();
+        ctx.translate(230, 895 + voiceBounce * 0.2);
+        ctx.fillStyle = "#23262e";
+        ctx.beginPath(); ctx.rect(-8, -110, 16, 115); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#484e5e";
+        ctx.beginPath(); ctx.roundRect(-34, -205, 68, 105, 30); ctx.fill(); ctx.stroke();
+        ctx.restore();
       }
       ctx.restore();
     }
@@ -678,43 +904,34 @@
           if (p.x < -40) p.x = 1050;
         }
         if (p.layer !== layerFilter) continue;
-
         ctx.save();
         ctx.globalAlpha = p.alpha;
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
         if (cfg.particleType === "petal") {
-          ctx.fillStyle = "#ffb7d2";
-          ctx.beginPath(); ctx.ellipse(0, 0, p.size * 0.9, p.size * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffb7d2"; ctx.beginPath(); ctx.ellipse(0, 0, p.size * 0.9, p.size * 0.5, 0, 0, Math.PI * 2); ctx.fill();
         } else if (cfg.particleType === "bokeh") {
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath(); ctx.arc(0, 0, p.size * 1.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, 0, p.size * 1.1, 0, Math.PI * 2); ctx.fill();
         } else if (cfg.particleType === "leaf") {
           ctx.fillStyle = p.phase > 3 ? "#e07a38" : "#d9a236";
-          ctx.beginPath();
-          ctx.moveTo(0, -p.size); ctx.quadraticCurveTo(p.size, 0, 0, p.size);
-          ctx.quadraticCurveTo(-p.size, 0, 0, -p.size); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, -p.size); ctx.quadraticCurveTo(p.size, 0, 0, p.size); ctx.quadraticCurveTo(-p.size, 0, 0, -p.size); ctx.fill();
         } else if (cfg.particleType === "snow") {
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath(); ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
       ctx.restore();
     }
 
-    function drawEyeClosedArc(cx, cy, happy) {
+    function drawEyeClosedArc(cx, cy, happy, sleep) {
       ctx.save();
       ctx.strokeStyle = "#1a1a1a";
       ctx.lineCap = "round";
       ctx.lineWidth = 6.5;
       ctx.beginPath();
       if (happy) {
-        ctx.moveTo(cx - 28, cy + 8);
-        ctx.quadraticCurveTo(cx, cy - 16, cx + 28, cy + 8);
+        ctx.moveTo(cx - 28, cy + 8); ctx.quadraticCurveTo(cx, cy - 16, cx + 28, cy + 8);
       } else {
-        ctx.moveTo(cx - 28, cy + 2);
-        ctx.quadraticCurveTo(cx, cy + 12, cx + 28, cy + 2);
+        ctx.moveTo(cx - 28, cy + (sleep ? 6 : 2)); ctx.quadraticCurveTo(cx, cy + (sleep ? 14 : 12), cx + 28, cy + (sleep ? 6 : 2));
       }
       ctx.stroke();
       ctx.restore();
@@ -724,40 +941,66 @@
       ctx.save();
       const widthMod = 18 + Math.sin(vowelPhase) * 6 + openAmount * 5;
       const heightMod = 4 + openAmount * 20;
-      ctx.fillStyle = "#3a1e24";
-      ctx.strokeStyle = "#1a1a1a";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + openAmount * 6, widthMod, heightMod, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
+      ctx.fillStyle = "#3a1e24"; ctx.strokeStyle = "#1a1a1a"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(cx, cy + openAmount * 6, widthMod, heightMod, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
       if (openAmount > 0.35) {
         ctx.fillStyle = "#e87a8a";
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + openAmount * 12, widthMod * 0.58, heightMod * 0.48, 0, 0, Math.PI);
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx, cy + openAmount * 12, widthMod * 0.58, heightMod * 0.48, 0, 0, Math.PI); ctx.fill();
       }
       ctx.restore();
     }
 
-    function drawAngerSymbol(x, y) {
-      ctx.save();
-      ctx.strokeStyle = "#e03e3e";
-      ctx.lineWidth = 5;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(x - 16, y - 4); ctx.quadraticCurveTo(x - 5, y - 5, x - 4, y - 16);
-      ctx.moveTo(x + 16, y - 4); ctx.quadraticCurveTo(x + 5, y - 5, x + 4, y - 16);
-      ctx.moveTo(x - 16, y + 4); ctx.quadraticCurveTo(x - 5, y + 5, x - 4, y + 16);
-      ctx.moveTo(x + 16, y + 4); ctx.quadraticCurveTo(x + 5, y + 5, x + 4, y + 16);
-      ctx.stroke();
-      ctx.restore();
+    function drawEmoteEffects(px, py, now) {
+      if (state.angry) {
+        const x = 642 + px, y = 340 + py;
+        ctx.save(); ctx.strokeStyle = "#e03e3e"; ctx.lineWidth = 5; ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x-16,y-4); ctx.quadraticCurveTo(x-5,y-5,x-4,y-16);
+        ctx.moveTo(x+16,y-4); ctx.quadraticCurveTo(x+5,y-5,x+4,y-16);
+        ctx.moveTo(x-16,y+4); ctx.quadraticCurveTo(x-5,y+5,x-4,y+16);
+        ctx.moveTo(x+16,y+4); ctx.quadraticCurveTo(x+5,y+5,x+4,y+16);
+        ctx.stroke(); ctx.restore();
+      }
+      if (state.cry) {
+        ctx.save(); ctx.fillStyle = "#7dd3fc"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.5;
+        const drop = (now * 0.04) % 24;
+        for (const cx of [404, 620]) {
+          ctx.beginPath(); ctx.ellipse(cx + px, 488 + py + drop, 7, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (state.heart) {
+        ctx.save(); ctx.fillStyle = "#ff4d79";
+        for (const cx of [426, 598]) {
+          const hx = cx + px, hy = 452 + py;
+          ctx.beginPath();
+          ctx.moveTo(hx, hy + 10);
+          ctx.bezierCurveTo(hx - 16, hy - 4, hx - 10, hy - 18, hx, hy - 7);
+          ctx.bezierCurveTo(hx + 10, hy - 18, hx + 16, hy - 4, hx, hy + 10);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      if (state.shock) {
+        ctx.save();
+        const g = ctx.createLinearGradient(0, 260, 0, 440);
+        g.addColorStop(0, "rgba(30, 36, 56, 0.55)"); g.addColorStop(1, "rgba(30, 36, 56, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(350 + px * 0.3, 260, 324, 180);
+        ctx.fillStyle = "#60a5fa";
+        ctx.beginPath(); ctx.ellipse(638 + px, 385 + py, 8, 14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      if (state.sleep) {
+        ctx.save(); ctx.fillStyle = "#64748b"; ctx.font = "800 32px sans-serif";
+        const floatY = Math.sin(now * 0.003) * 10;
+        ctx.fillText("Zzz", 635 + px, 330 + py + floatY);
+        ctx.restore();
+      }
     }
 
-    let lastTime = performance.now();
-    let fpsFrames = 0;
-    let fpsLast = performance.now();
+    let lastTime = performance.now(), fpsFrames = 0, fpsLast = performance.now();
 
     function render(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -766,33 +1009,27 @@
       fpsFrames++;
       if (now - fpsLast >= 500) {
         fpsBadge.textContent = `${Math.round((fpsFrames * 1000) / (now - fpsLast))} FPS`;
-        fpsFrames = 0;
-        fpsLast = now;
+        fpsFrames = 0; fpsLast = now;
       }
 
-      // Mic amplitude read
+      processWebcam(now);
+
+      state.tapL *= Math.exp(-16 * dt);
+      state.tapR *= Math.exp(-16 * dt);
+
       let voiceTarget = 0;
       if (state.micActive && analyser && micData) {
         analyser.getByteTimeDomainData(micData);
         let sum = 0;
-        for (let i = 0; i < micData.length; i++) {
-          const v = (micData[i] - 128) / 128;
-          sum += v * v;
-        }
+        for (let i = 0; i < micData.length; i++) { const v = (micData[i] - 128) / 128; sum += v * v; }
         const rms = Math.sqrt(sum / micData.length);
-        const level = Math.max(0, (rms - state.micThreshold) * state.micSensitivity * 4.5);
-        voiceTarget = Math.min(1, level);
+        voiceTarget = Math.min(1, Math.max(0, (rms - state.micThreshold) * state.micSensitivity * 4.5));
         state.mouthOpen += (voiceTarget - state.mouthOpen) * Math.min(1, dt * 24);
         state.vowelPhase = now * 0.016;
-        mouthSlider.value = Math.round(state.mouthOpen * 100);
-        document.getElementById("mouthVal").textContent = mouthSlider.value + "%";
       } else if (state.autoTalk) {
         state.vowelPhase = now * 0.014;
-        const wave = Math.max(0, Math.sin(now * 0.015) * 0.45 + Math.sin(now * 0.037) * 0.35 + 0.25);
-        state.mouthOpen = Math.min(1, wave);
+        state.mouthOpen = Math.min(1, Math.max(0, Math.sin(now * 0.015) * 0.45 + Math.sin(now * 0.037) * 0.35 + 0.25));
         voiceTarget = state.mouthOpen;
-        mouthSlider.value = Math.round(state.mouthOpen * 100);
-        document.getElementById("mouthVal").textContent = mouthSlider.value + "%";
       }
 
       const voiceBounceY = springs.voiceY.step(-voiceTarget * 10, dt);
@@ -803,24 +1040,25 @@
         state.nextSaccadeAt = now + 700 + Math.random() * 1800;
       }
 
-      const hx = springs.headX.step(state.targetX, dt);
-      const hy = springs.headY.step(state.targetY, dt);
-      const hz = springs.headZ.step(state.targetX * 6.5, dt);
+      const targetYaw = Math.max(-1, Math.min(1, state.targetYaw + state.manualYaw));
+      const yaw = springs.yaw.step(targetYaw, dt);
+      const pitch = springs.pitch.step(state.targetPitch, dt);
+      const roll = springs.roll.step(state.targetRoll + state.manualYaw * 6, dt);
 
       const seasonCfg = SEASONS[state.season];
       const windGust = (seasonCfg.windBias + Math.sin(now * 0.0017) * 0.45 + Math.sin(now * 0.0041) * 0.2) * state.windStrength;
       const pScale = state.physicsScale;
 
-      const hairTargetX = (-hx * 26 + windGust * 36) * pScale;
-      const hairTargetY = (Math.abs(hy) * 8 + Math.sin(now * 0.0022) * 3 - voiceBounceY * 0.6) * pScale;
+      const hairTargetX = (-yaw * 28 + windGust * 36) * pScale;
+      const hairTargetY = (Math.abs(pitch) * 8 + Math.sin(now * 0.0022) * 3 - voiceBounceY * 0.6) * pScale;
       const sideLX = springs.hairSideLX.step(hairTargetX, dt);
       const sideLY = springs.hairSideLY.step(hairTargetY, dt);
       const sideRX = springs.hairSideRX.step(hairTargetX * 0.92 + windGust * 8, dt);
       const sideRY = springs.hairSideRY.step(hairTargetY, dt);
       const backX = springs.hairBackX.step(hairTargetX * 0.8, dt);
-      const bangsX = springs.bangsX.step((-hx * 10 + windGust * 14) * pScale, dt);
-      const accSway = springs.accessory.step((-hx * 14 + windGust * 16) * pScale, dt);
-      const scarfSway = springs.scarf.step((-hx * 18 + windGust * 26) * pScale, dt);
+      const bangsX = springs.bangsX.step((-yaw * 10 + windGust * 14) * pScale, dt);
+      const accSway = springs.accessory.step((-yaw * 14 + windGust * 16) * pScale, dt);
+      const scarfSway = springs.scarf.step((-yaw * 18 + windGust * 26) * pScale, dt);
 
       let autoBlinkVal = 0;
       if (state.autoBlink && now >= state.nextBlinkAt) {
@@ -828,8 +1066,8 @@
         if (bdt < 170) autoBlinkVal = Math.sin((bdt / 170) * Math.PI);
         else state.nextBlinkAt = now + 2200 + Math.random() * 2800;
       }
-      const tBlinkL = (state.winkL || state.happy) ? 1 : autoBlinkVal;
-      const tBlinkR = (state.winkR || state.happy) ? 1 : autoBlinkVal;
+      const tBlinkL = state.camActive ? camBlinkL : ((state.winkL || state.happy || state.sleep) ? 1 : autoBlinkVal);
+      const tBlinkR = state.camActive ? camBlinkR : ((state.winkR || state.happy || state.sleep) ? 1 : autoBlinkVal);
       state.blinkL += (tBlinkL - state.blinkL) * Math.min(1, dt * 26);
       state.blinkR += (tBlinkR - state.blinkR) * Math.min(1, dt * 26);
 
@@ -838,14 +1076,11 @@
 
       // 1. Background
       if (state.bgMode === "chroma") {
-        ctx.fillStyle = "#00ff00";
-        ctx.fillRect(0, 0, 1024, 1024);
+        ctx.fillStyle = "#00ff00"; ctx.fillRect(0, 0, 1024, 1024);
       } else if (state.bgMode === "season") {
         const grad = ctx.createLinearGradient(0, 0, 0, 1024);
-        grad.addColorStop(0, seasonCfg.bgTop);
-        grad.addColorStop(1, seasonCfg.bgBottom);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 1024, 1024);
+        grad.addColorStop(0, seasonCfg.bgTop); grad.addColorStop(1, seasonCfg.bgBottom);
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, 1024, 1024);
       } else {
         ctx.clearRect(0, 0, 1024, 1024);
       }
@@ -854,71 +1089,97 @@
 
       // 2. Body
       ctx.save();
-      ctx.translate(hx * 2, breath * 0.65 + voiceBounceY * 0.35);
-      if (images.body) ctx.drawImage(images.body, 0, 0);
+      ctx.translate(yaw * 5, breath * 0.65 + voiceBounceY * 0.35);
+      if (rawImages.body) ctx.drawImage(rawImages.body, 0, 0);
       drawSeasonalOutfit(state.season, scarfSway);
       ctx.restore();
 
-      // 3. Head
+      // 3. 2.5D Head Turn Group (Yaw / Pitch / Roll)
       ctx.save();
-      ctx.translate(512 + hx * 9, 615 + hy * 6 + breath + voiceBounceY);
-      ctx.rotate((hz * Math.PI) / 180);
+      ctx.translate(512 + yaw * 14, 615 + pitch * 10 + breath + voiceBounceY);
+      ctx.rotate((roll * Math.PI) / 180);
       ctx.translate(-512, -615);
 
-      drawCurvedHair(images.hair_back, 130, 675, backX - hx * 7, sideLY * 0.5, 16);
-      if (images.face_base) ctx.drawImage(images.face_base, hx * 4, hy * 3 + jawDrop * 0.3);
+      // Back hair (Z = -25 -> shifts opposite to yaw/pitch for 3D depth)
+      drawCurvedHair(getImg("hair_back"), 130, 675, backX - yaw * 28, sideLY * 0.5 - pitch * 14, 16);
 
-      const px = hx * 11;
-      const py = hy * 7;
-      const irisX = (hx + state.saccadeX) * 10;
-      const irisY = (hy + state.saccadeY) * 7;
+      // Face base (horizontal perspective foreshortening when turning sideways)
+      ctx.save();
+      const faceScaleX = 1 - Math.abs(yaw) * 0.13;
+      const faceScaleY = 1 - Math.abs(pitch) * 0.07;
+      ctx.translate(512 + yaw * 18, 450 + pitch * 14);
+      ctx.scale(faceScaleX, faceScaleY);
+      ctx.translate(-512, -450);
+      if (rawImages.face_base) ctx.drawImage(rawImages.face_base, 0, jawDrop * 0.3);
+      ctx.restore();
+
+      // Front facial plane (Z = +15 -> shifts most with yaw/pitch)
+      const px = yaw * 38;
+      const py = pitch * 22;
+      const irisX = (state.gazeX + state.saccadeX) * 11;
+      const irisY = (state.gazeY + state.saccadeY) * 8;
 
       for (const side of ["L", "R"]) {
         const cx = side === "L" ? 426 : 598;
         const blink = side === "L" ? state.blinkL : state.blinkR;
+        // Far eye foreshortens when turning sideways (key 2.5D Live2D illusion!)
+        const farFactor = side === "L" ? Math.max(0, -yaw) : Math.max(0, yaw);
+        const eyeScaleX = 1 - farFactor * 0.24;
+
         if (blink > 0.65) {
-          drawEyeClosedArc(cx + px, 454 + py, state.happy);
+          ctx.save();
+          ctx.translate(cx + px, 454 + py);
+          ctx.scale(eyeScaleX, 1);
+          ctx.translate(-(cx + px), -(454 + py));
+          drawEyeClosedArc(cx + px, 454 + py, state.happy, state.sleep);
+          ctx.restore();
         } else {
           ctx.save();
           ctx.translate(cx + px, 452 + py);
-          ctx.scale(1, 1 - blink * 0.85);
+          ctx.scale(eyeScaleX, 1 - blink * 0.85);
           ctx.translate(-(cx + px), -(452 + py));
-          if (images[`sclera_${side}`]) ctx.drawImage(images[`sclera_${side}`], px, py);
-          if (images[`iris_${side}`]) ctx.drawImage(images[`iris_${side}`], px + irisX, py + irisY);
-          if (images[`eyelash_${side}`]) ctx.drawImage(images[`eyelash_${side}`], px, py);
+          if (rawImages[`sclera_${side}`]) ctx.drawImage(rawImages[`sclera_${side}`], px, py);
+          const irisImg = getImg(`iris_${side}`);
+          if (irisImg) ctx.drawImage(irisImg, px + irisX, py + irisY);
+          if (rawImages[`eyelash_${side}`]) ctx.drawImage(rawImages[`eyelash_${side}`], px, py);
           ctx.restore();
         }
       }
 
+      // Eyebrows
       const browDY = state.happy ? -8 : (state.angry ? 10 : -state.blinkL * 2);
       if (state.angry) {
         for (const [side, cx, ang] of [["L", 426, 0.22], ["R", 598, -0.22]]) {
           ctx.save();
-          ctx.translate(cx + px, 384 + py + browDY);
-          ctx.rotate(ang);
-          ctx.translate(-(cx + px), -(384 + py + browDY));
-          if (images[`eyebrow_${side}`]) ctx.drawImage(images[`eyebrow_${side}`], px, py + browDY);
+          ctx.translate(cx + px, 384 + py + browDY); ctx.rotate(ang); ctx.translate(-(cx + px), -(384 + py + browDY));
+          if (rawImages[`eyebrow_${side}`]) ctx.drawImage(rawImages[`eyebrow_${side}`], px, py + browDY);
           ctx.restore();
         }
       } else {
-        if (images.eyebrow_L) ctx.drawImage(images.eyebrow_L, px, py + browDY);
-        if (images.eyebrow_R) ctx.drawImage(images.eyebrow_R, px, py + browDY);
+        if (rawImages.eyebrow_L) ctx.drawImage(rawImages.eyebrow_L, px, py + browDY);
+        if (rawImages.eyebrow_R) ctx.drawImage(rawImages.eyebrow_R, px, py + browDY);
       }
 
+      // Mouth
       if (state.mouthOpen < 0.08) {
-        if (images.mouth_closed) ctx.drawImage(images.mouth_closed, px, py);
+        if (rawImages.mouth_closed) ctx.drawImage(rawImages.mouth_closed, px, py);
       } else {
         drawVowelMouth(512 + px, 581 + py, state.mouthOpen, state.vowelPhase);
       }
 
-      drawCurvedHair(images.hair_side_L, 260, 675, sideLX + hx * 5, sideLY, 18);
-      drawCurvedHair(images.hair_side_R, 260, 675, sideRX + hx * 5, sideRY, 18);
-      drawCurvedHair(images.hair_bangs, 218, 378, bangsX + hx * 13, hy * 5, 14);
-      drawHeadAccessory(state.season, accSway);
+      // Side hair (asymmetric 2.5D depth shift)
+      drawCurvedHair(getImg("hair_side_L"), 260, 675, sideLX + yaw * 14, sideLY + pitch * 10, 18);
+      drawCurvedHair(getImg("hair_side_R"), 260, 675, sideRX + yaw * 14, sideRY + pitch * 10, 18);
 
-      if (state.angry) drawAngerSymbol(642 + px, 340 + py);
+      // Front bangs (closest Z plane)
+      drawCurvedHair(getImg("hair_bangs"), 218, 378, bangsX + yaw * 42, pitch * 20, 14);
+
+      drawAccessories(px, py, accSway, yaw);
+      drawEmoteEffects(px, py, now);
 
       ctx.restore();
+
+      if (state.deskMode) drawDeskAndHands(voiceBounceY);
       updateAndDrawParticles(dt, now, "front", windGust);
 
       requestAnimationFrame(render);
@@ -928,9 +1189,12 @@
     LAYER_NAMES.forEach(name => {
       const img = new Image();
       img.onload = () => {
-        images[name] = img;
+        rawImages[name] = img;
         loaded++;
-        if (loaded === LAYER_NAMES.length) requestAnimationFrame(render);
+        if (loaded === LAYER_NAMES.length) {
+          refreshTints();
+          requestAnimationFrame(render);
+        }
       };
       img.src = `./layers/${name}.png`;
     });

@@ -1,23 +1,32 @@
 /**
  * 4계절 2D 버튜버 HTML 템플릿 설정 파일 (메모장으로 수정 가능)
- * OBS 브라우저 소스 URL 파라미터로도 덮어쓸 수 있습니다:
- * 예) index.html?obs=1&season=winter&bg=transparent
+ * 또는 화면 우측 하단 'OBS URL 복사' 버튼을 누르면 모든 설정이 URL에 자동 저장됩니다.
  */
 window.VTUBER_CONFIG = {
   // 기본 계절: "spring" | "summer" | "autumn" | "winter"
   defaultSeason: "spring",
 
-  // 배경 모드: "season" (계절 배경) | "transparent" (OBS 투명 배경) | "chroma" (초록 크로마키)
+  // 배경 모드: "season" | "transparent" | "chroma"
   backgroundMode: "season",
 
-  // OBS 방송용 UI 숨김 시작 여부 (true / false)
+  // OBS 방송용 UI 숨김 시작 여부
   startInObsMode: false,
 
+  // 커스텀 색상 ("original" 또는 "#ff9ec4" 같은 HEX 코드)
+  hairColor: "original",
+  eyeColor: "original",
+
+  // 기본 착용 소품 배열: ["glasses", "headset", "cat", "ribbon", "mic"]
+  accessories: [],
+
+  // 책상/키보드 손 모드 (true / false)
+  deskMode: false,
+
   // 물리 / 바람 설정
-  windStrength: 0.35,   // 0.0 ~ 1.0
-  physicsScale: 1.0,    // 0.3 ~ 1.6
+  windStrength: 0.35,
+  physicsScale: 1.0,
 
   // 마이크 립싱크 설정
-  micSensitivity: 1.8,  // 0.5 ~ 4.0 (높을수록 작은 소리에도 입이 열림)
-  micThreshold: 0.03,   // 0.01 ~ 0.20 (잡음 무시 기준)
+  micSensitivity: 1.8,
+  micThreshold: 0.03,
 };
