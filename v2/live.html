@@ -1347,7 +1347,7 @@
       // front hair rides the plate from the eyes down and eases toward the back hair at the crown. Neck: 0.
       const T = Math.max(-1, Math.min(1, yaw / YAW_RANGE)), aT = Math.abs(T);
       const HH = (M.mouthY - M.eyeY) * 1.46, chinY = M.eyeY + HH, cheekY = M.eyeY + HH / 2;
-      const sPlate = 0.12 * HH * T, sBack = 0.3 * sPlate, sChin = 0.10 * HH * T;
+      const sPlate = 0.12 * HH * T, sBack = (M.backShare || 0.3) * sPlate, sChin = 0.10 * HH * T;
       const sEyeL = HH * T * (T > 0 ? 0.33 : 0.21), sEyeR = HH * T * (T > 0 ? 0.21 : 0.33);
       const wEyeL = T > 0 ? 1 + 0.1 * aT : 1 - 0.2 * aT, wEyeR = T > 0 ? 1 - 0.2 * aT : 1 + 0.1 * aT;
       const sNose = 0.36 * HH * T, sMouth = 0.27 * HH * T;
@@ -1493,7 +1493,7 @@
       // The hair wraps the head: over the face it rides the plate, but its OUTER edge (the head's outline) moves only as
       // the back hair does. So the far side squeezes and the near side opens, and front and back hair keep ONE silhouette.
       {
-        const inL = M.eyeLx - 55, inR = M.eyeRx + 55, outL = M.headL || 300, outR = M.headR || 724, dyH = Math.round(pitch * 2);
+        const inL = M.hairIn ? M.hairIn[0] : M.eyeLx - 55, inR = M.hairIn ? M.hairIn[1] : M.eyeRx + 55, outL = M.headL || 300, outR = M.headR || 724, dyH = Math.round(pitch * 2);
         const wx = (x) => x < inL ? smooth((x - outL) / (inL - outL)) : (x > inR ? smooth((outR - x) / (outR - inR)) : 1);
         const xs = [0, outL]; for (let x = outL + 6; x < inL; x += 6) xs.push(x);
         xs.push(inL, inR); for (let x = inR + 6; x < outR; x += 6) xs.push(x);

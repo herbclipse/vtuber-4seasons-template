@@ -17,6 +17,11 @@ window.VTUBER_STYLES = {
    110
   ],
   "headL": 278,
-  "headR": 744
+  "headR": 744,
+  "hairIn": [
+   319,
+   699
+  ],
+  "backShare": 0.8
  }
 };
