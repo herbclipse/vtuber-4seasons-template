@@ -1096,11 +1096,11 @@
       ctx.translate(yaw * 5, breath * 0.65 + pitch * 4 + voiceBounceY * 0.35);
       const outfitImg = rawImages[`outfit_${state.season}`] || rawImages.body;
       if (outfitImg) ctx.drawImage(outfitImg, 0, 0);
-      // Soft chin shadow on the neck
+      // Subtle chin shadow on the neck (tucked right under jawline, never overlapping collar)
       ctx.save();
-      ctx.fillStyle = "rgba(180, 170, 178, 0.25)";
+      ctx.fillStyle = "rgba(195, 180, 185, 0.14)";
       ctx.beginPath();
-      ctx.ellipse(512 + yaw * 14, 650 + pitch * 12, 58, 22, 0, 0, Math.PI * 2);
+      ctx.ellipse(512 + yaw * 12, 636 + pitch * 8, 48, 16, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
       ctx.restore();
