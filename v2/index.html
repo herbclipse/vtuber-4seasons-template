@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시나쨩 전용 버튜버 키트 v2</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif; background: #fff7fb; color: #2b2330; line-height: 1.7; }
+    a { color: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header { padding: 56px 0 28px; text-align: center; }
+    .tag { display: inline-block; font-size: 13px; font-weight: 700; color: #d6478f; background: #ffe3f1; padding: 4px 14px; border-radius: 999px; margin-bottom: 14px; }
+    h1 { font-size: clamp(26px, 5vw, 42px); line-height: 1.3; letter-spacing: -0.5px; }
+    h1 em { font-style: normal; color: #d6478f; }
+    .lead { margin-top: 14px; color: #5c5263; font-size: 16px; }
+    .cta { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 13px 24px; border-radius: 12px; font-weight: 800; font-size: 15px; text-decoration: none; border: 2px solid #d6478f; }
+    .btn.main { background: #d6478f; color: #fff; box-shadow: 0 8px 20px rgba(214, 71, 143, .28); }
+    .btn.sub { background: #fff; color: #d6478f; }
+    .demo { margin: 26px 0 8px; border-radius: 18px; overflow: hidden; border: 1px solid #f3cfe2; box-shadow: 0 18px 44px rgba(120, 40, 90, .12); background: #12141a; }
+    .demo iframe { width: 100%; height: 760px; border: 0; display: block; }
+    .note { font-size: 13px; color: #8a7d92; text-align: center; }
+    section { padding: 40px 0 8px; }
+    h2 { font-size: 24px; margin-bottom: 16px; }
+    h2 span { color: #d6478f; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .card { background: #fff; border: 1px solid #f3d9e8; border-radius: 14px; padding: 16px 18px; }
+    .card b { display: block; margin-bottom: 4px; font-size: 15.5px; }
+    .card p { font-size: 14px; color: #5c5263; }
+    ol.steps { counter-reset: s; list-style: none; display: grid; gap: 12px; }
+    ol.steps li { counter-increment: s; background: #fff; border: 1px solid #f3d9e8; border-radius: 14px; padding: 14px 18px 14px 58px; position: relative; font-size: 15px; }
+    ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 13px; width: 30px; height: 30px; border-radius: 50%; background: #d6478f; color: #fff; font-weight: 800; display: grid; place-items: center; }
+    code, kbd { background: #f6e9f1; border-radius: 6px; padding: 1px 7px; font-size: 13.5px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #f3d9e8; border-radius: 14px; overflow: hidden; font-size: 14.5px; }
+    th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid #f7e6ef; vertical-align: top; }
+    th { width: 190px; color: #d6478f; white-space: nowrap; }
+    tr:last-child th, tr:last-child td { border-bottom: 0; }
+    pre { background: #2b2330; color: #ffe9f5; border-radius: 14px; padding: 16px 18px; font-size: 13.5px; overflow-x: auto; line-height: 1.6; }
+    footer { padding: 46px 0 60px; text-align: center; color: #8a7d92; font-size: 13.5px; }
+    @media (max-width: 720px) { .demo iframe { height: 1180px; } th { width: 120px; white-space: normal; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="tag">★ 시나쨩 한정판 v2 · 원본 그대로 ★</div>
+      <h1>오직 <em>"시나"쨩</em>만을 위해 준비했다능..</h1>
+      <p class="lead">이번엔 꾸밈 1도 없는 원본 시나쨩 그대로라능. 웹캠 켜면 고개도 눈도 입도 따라 움직인다능. 설치 그런 거 없고, 압축 풀어서 OBS에 넣으면 끝이라능 (｀・ω・´)ゞ</p>
+      <div class="cta">
+        <a class="btn main" href="./sina_vtuber_kit_v2.zip" download>통째로 다운로드 (ZIP) 받아가라능</a>
+        <a class="btn sub" href="./live.html" target="_blank">전체 화면으로 만져보기</a>
+      </div>
+    </header>
+
+    <div class="demo"><iframe src="./live.html" title="시나쨩 버튜버 데모" allow="microphone; camera"></iframe></div>
+    <p class="note">↑ 바로 만져볼 수 있다능. 마우스를 올리면 고개가 따라오고, 오른쪽 패널에서 계절 옷을 바꿀 수 있다능. 화장한 버전은 <a href="../">v1</a>에 그대로 있다능.</p>
+
+    <section>
+      <h2>이 키트, <span>뭐가 들어있냐면</span></h2>
+      <div class="grid">
+        <div class="card"><b>원본 시나쨩</b><p>치지직 프로필 그 그림체 그대로라능. 흑백 선화, 화장기 없는 수수한 얼굴이라능.</p></div>
+        <div class="card"><b>계절 옷 4벌</b><p>가디건·반팔·후드·패딩+목도리. 옷도 흑백으로 수수하게 맞췄다능.</p></div>
+        <div class="card"><b>웹캠 추적</b><p>고개 돌리기·끄덕이기·기울이기, 눈 깜빡임, 눈동자, 눈썹, 입 모양까지 따라온다능. 캠 없어도 마우스로 움직인다능.</p></div>
+        <div class="card"><b>마이크 립싱크</b><p>목소리로 아·이·우·에·오 입 모양을 맞춰준다능. 캠이 켜져 있으면 실제 입술을 우선한다능.</p></div>
+        <div class="card"><b>표정 8종 + 꾸미기</b><p>윙크·화남·웃음·눈물·하트·멘붕·졸음. 머리색·눈동자색도 바꿀 수 있다능.</p></div>
+        <div class="card"><b>원본 PSD 포함</b><p>PSD와 파츠 PNG 전부 들어있다능. 나중에 고쳐 그리고 싶으면 그대로 쓰면 된다능.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>사용법, <span>5분 컷이라능</span></h2>
+      <ol class="steps">
+        <li>위의 <b>통째로 다운로드</b>를 눌러 <code>sina_vtuber_kit_v2.zip</code>을 받고 압축을 푼다능.</li>
+        <li>OBS에서 <b>소스 추가 → 브라우저</b>를 고르고, <b>로컬 파일</b>에 체크한 뒤 압축 푼 폴더의 <code>index.html</code>을 고른다능. 너비 <code>1024</code>, 높이 <code>1024</code>로 맞추면 된다능.</li>
+        <li>소스를 <b>우클릭 → 상호작용</b>으로 열어서 계절·배경(투명)을 고른다능. 고른 건 자동 저장되니까 다음에 켜도 그대로라능.</li>
+        <li>같은 창에서 <b>웹캠 추적</b>과 <b>마이크</b> 버튼을 누른다능. 캠을 켠 직후 1초 동안은 정면을 보고 있어 달라능(그 자세를 정면으로 기억한다능).</li>
+        <li>마지막으로 <b>OBS 방송용 UI 숨기기</b>(<kbd>H</kbd>)를 누르면 캐릭터만 남는다능. 방송 시작이라능!</li>
+      </ol>
+      <p class="note" style="margin-top:12px">OBS 브라우저 소스에서 캠·마이크 권한이 안 잡히면, <code>index.html</code>을 크롬에서 열어 크로마키 배경으로 두고 OBS <b>창 캡처</b>로 잡아도 된다능.</p>
+    </section>
+
+    <section>
+      <h2>단축키 <span>치트시트</span></h2>
+      <table>
+        <tr><th><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></th><td>계절 옷: 봄 · 여름 · 가을 · 겨울</td></tr>
+        <tr><th><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd></th><td>윙크(왼쪽) · 윙크(오른쪽) · 화남 · 웃음</td></tr>
+        <tr><th><kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd></th><td>눈물 · 하트 · 멘붕 · 졸음</td></tr>
+        <tr><th><kbd>C</kbd> / <kbd>M</kbd></th><td>웹캠 추적 켜기·끄기 / 마이크 켜기·끄기</td></tr>
+        <tr><th><kbd>H</kbd></th><td>조작 패널 숨기기·보이기 (방송용)</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>잘 안 될 때 <span>이것부터</span></h2>
+      <table>
+        <tr><th>눈이 자꾸 감긴다</th><td>패널의 <b>눈 감김 감도 (웹캠)</b>를 낮춘다능. 얼굴이 어두우면 더 심해지니 조명을 밝게 해달라능.</td></tr>
+        <tr><th>고개가 삐딱하다</th><td>웹캠 버튼을 껐다 켜고 1초간 정면을 본다능. 그때 자세가 새 기준이 된다능.</td></tr>
+        <tr><th>입이 안 움직인다</th><td>마이크 장치를 목록에서 다시 고르고, 게이지가 움직이는지 본다능. 안 움직이면 <b>마이크 감도</b>를 올린다능.</td></tr>
+        <tr><th>배경을 지우고 싶다</th><td>배경을 <b>투명 (OBS)</b>으로 바꾼다능. 크로마키가 필요하면 <b>크로마키</b>(초록)도 있다능.</td></tr>
+        <tr><th>처음 상태로</th><td>패널 맨 아래 <b>설정 초기화</b>를 누른다능.</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>ZIP <span>안에 든 것</span></h2>
+      <pre>sina_vtuber_kit_v2/
+├─ index.html        ← OBS에 넣는 본체 (더블클릭해도 열린다능)
+├─ config.js         ← 시작 계절·배경 같은 기본값 (메모장으로 수정)
+├─ 가이드.txt         ← 이 페이지의 사용법 요약
+├─ layers/           ← 파츠 PNG (sina · props)
+├─ psd/              ← 원본 PSD
+└─ reference/        ← 완성 그림</pre>
+      <p class="note" style="margin-top:12px">웹캠 추적만 인터넷이 필요하다능(얼굴 인식 모델을 받아온다능). 나머지는 오프라인에서도 돌아간다능.</p>
+    </section>
+
+    <footer>시나쨩 방송 흥해라능.. 🌸</footer>
+  </div>
+</body>
+</html>
