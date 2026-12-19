@@ -1331,6 +1331,14 @@
 
       updateAndDrawParticles(dt, now, "back", windGust);
 
+      // 1b. Back hair: BEHIND the neck and body (drawn first, with the head transform), so it never covers the neck.
+      ctx.save();
+      ctx.translate(512 + yaw * 10, 615 + pitch * 8 + breath + voiceBounceY);
+      ctx.rotate((roll * Math.PI) / 180);
+      ctx.translate(-512, -615);
+      drawCurvedHair(getImg("hair_back"), 130, 706, yaw * 12, pitch * 8, (sideLX + sideRX) / 2, sideLY, 170);
+      ctx.restore();
+
       // 2. Body / Illustrated Seasonal Outfit (follows head yaw/pitch subtly for organic neck connection)
       ctx.save();
       ctx.translate(yaw * 5, breath * 0.65 + pitch * 4 + voiceBounceY * 0.35);
@@ -1353,7 +1361,6 @@
 
       // Back hair (anchored to skull, subtle opposite shift so no gap ever opens)
       const headM = ctx.getTransform();
-      drawCurvedHair(getImg("hair_back"), 130, 706, yaw * 12, pitch * 8, (sideLX + sideRX) / 2, sideLY, 170);
 
       // Face plane. Overlays (accessories/emotes) use the full parallax shift; facial features live inside the
       // face transform so they foreshorten with the skull and never slide off the cheek at large turn angles.
