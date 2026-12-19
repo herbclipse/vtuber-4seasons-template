@@ -5,3 +5,9 @@ split_layers.py
 split_layers_v2.py
 rig_preview.html
 vtuber_4seasons.html
+*.py
+parts_src/
+styles_src/
+psd/
+vtuber_base.jpg
+GUIDE.txt

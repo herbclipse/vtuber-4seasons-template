@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <title>4-Season 2D VTuber HTML Template</title>
   <script src="./config.js"></script>
+  <script src="./layers/styles.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -210,6 +211,7 @@
     canvas { transform-origin: 50% 40%; }
     .lang-row { display: flex; gap: 6px; justify-content: flex-end; margin-top: -6px; }
     .lang-btn { padding: 3px 10px; font-size: 11.5px; }
+    .style-btn.active { background: #d6478f; border-color: #e668a7; color: #fff; }
     .lang-btn.active { background: #4f7cff; border-color: #4f7cff; color: #fff; }
     select.sel { width: 100%; background: #1b1e27; color: #e6edf3; border: 1px solid #3d4352; border-radius: 8px; padding: 6px 8px; font-size: 12px; }
     .meter { position: relative; height: 10px; border-radius: 6px; background: #2d323e; overflow: hidden; margin: 6px 0 2px; }
@@ -241,6 +243,16 @@
       <button class="lang-btn" data-lang="ja">日本語</button>
     </div>
     <h1 data-i18n="title"></h1>
+
+    <div>
+      <h2 data-i18n="styleH"></h2>
+      <div class="grid-4">
+        <button class="style-btn active" data-style="base" data-i18n="stBase"></button>
+        <button class="style-btn" data-style="highschool" data-i18n="stHigh"></button>
+        <button class="style-btn" data-style="college" data-i18n="stCollege"></button>
+        <button class="style-btn" data-style="career" data-i18n="stCareer"></button>
+      </div>
+    </div>
 
     <div>
       <h2 data-i18n="seasonH"></h2>
@@ -355,7 +367,7 @@
       </div>
       <button id="btnCopyUrl" class="copy-btn" data-i18n="copyUrl"></button>
       <button id="btnObs" class="obs-btn" data-i18n="obsHide"></button>
-      <a href="./vtuber_4seasons_template.zip" download="vtuber_4seasons_template.zip" class="dl-btn" id="dlBtn" data-i18n="download"></a>
+      <a href="./sina_vtuber_kit.zip" download="sina_vtuber_kit.zip" class="dl-btn" id="dlBtn" data-i18n="download"></a>
       <button id="btnReset" class="reset-btn" data-i18n="reset"></button>
     </div>
   </div>
@@ -371,8 +383,9 @@
       winter: { name: "겨울", bgTop: "#eef3fb", bgBottom: "#d6e2f5", particleType: "snow", particleCount: 36, windBias: 0.3, outfitColor: "#8c2633", outfitLine: "#1c181a", accentColor: "#a83242" },
     };
 
+    const STYLES = window.VTUBER_STYLES || { base: { eyeLx: 426, eyeRx: 598, eyeY: 452, browY: 384, mouthX: 512, mouthY: 581, hairEnd: 706, lip: "#1a1a1a" } };
     const LAYER_NAMES = [
-      "body", "hair_back", "face_base", "blush_L", "blush_R", "nose",
+      "hair_back", "face_base", "nose",
       "hair_side_L", "hair_side_R", "hair_bangs",
       "sclera_L", "sclera_R",
       "iris_L", "iris_R",
@@ -381,8 +394,10 @@
       "mouth_closed",
       "outfit_spring", "outfit_summer", "outfit_autumn", "outfit_winter"
     ];
-
-    const rawImages = {};
+    const OPTIONAL_LAYERS = { base: ["body", "blush_L", "blush_R"] };   // other styles have the blush painted on the skin
+    const styleImages = {};          // style -> { layerName: Image }
+    let rawImages = {};              // layers of the style currently shown
+    let M = STYLES.base;             // feature anchor points of the style currently shown
     const tintedCache = {};
     const canvas = document.getElementById("stage");
     let ctx = canvas.getContext("2d");
@@ -411,6 +426,7 @@
 
     const state = {
       season: SEASONS[params.get("season")] ? params.get("season") : (CFG.defaultSeason || "spring"),
+      style: STYLES[params.get("style")] ? params.get("style") : (STYLES[CFG.defaultStyle] ? CFG.defaultStyle : "base"),
       bgMode: params.get("bg") || CFG.backgroundMode || "season",
       hairColor: params.get("hair") ? (params.get("hair") === "original" ? "original" : "#" + params.get("hair").replace("#","")) : (CFG.hairColor || "original"),
       eyeColor: params.get("eye") ? (params.get("eye") === "original" ? "original" : "#" + params.get("eye").replace("#","")) : (CFG.eyeColor || "original"),
@@ -452,12 +468,13 @@
     };
 
     // ---- Autosave (localStorage). URL parameters always win over saved values. ----
-    const SAVE_KEY = "vtuber4seasons.settings.v1";
+    const SAVE_KEY = "sinaVtuberKit.settings.v2";
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}") || {}; } catch (e) { saved = {}; }
     {
       const num = (v) => typeof v === "number" && isFinite(v);
       if (!params.has("season") && SEASONS[saved.season]) state.season = saved.season;
+      if (!params.has("style") && STYLES[saved.style]) state.style = saved.style;
       if (!params.has("bg") && ["season", "transparent", "chroma"].includes(saved.bgMode)) state.bgMode = saved.bgMode;
       if (!params.has("hair") && typeof saved.hairColor === "string") state.hairColor = saved.hairColor;
       if (!params.has("eye") && typeof saved.eyeColor === "string") state.eyeColor = saved.eyeColor;
@@ -475,7 +492,7 @@
     const YAW_RANGE = 2;   // head turn range (2x the original +-1)
     function snapshotSettings() {
       return {
-        season: state.season, bgMode: state.bgMode, hairColor: state.hairColor, eyeColor: state.eyeColor,
+        season: state.season, style: state.style, bgMode: state.bgMode, hairColor: state.hairColor, eyeColor: state.eyeColor,
         accessories: [...state.accessories], deskMode: state.deskMode,
         windStrength: state.windStrength, physicsScale: state.physicsScale,
         zoom: state.zoom, flip: state.flip, lang: state.lang,
@@ -494,7 +511,7 @@
     // ---- i18n ----
     const I18N = {
       ko: {
-        title: "4계절 2D 버튜버 템플릿 (Pro)", seasonH: "계절 테마 (1~4)", spring: "🌸 봄", summer: "☀️ 여름", autumn: "🍂 가을", winter: "❄️ 겨울",
+        title: "시나쨩 버튜버 키트", styleH: "스타일 (5~8)", stBase: "기본", stHigh: "여고생", stCollege: "대학생", stCareer: "커리어우먼", seasonH: "계절 옷 (1~4)", spring: "🌸 봄", summer: "☀️ 여름", autumn: "🍂 가을", winter: "❄️ 겨울",
         trackH: "트래킹 (웹캠 · 마이크)", cam: "📷 웹캠 추적 [C]", camOn: "🔴 웹캠 ON", camLoading: "⏳ 로딩중...", mic: "🎤 마이크 [M]", micOn: "🔴 마이크 ON",
         autoTalk: "테스트 말하기", autoBlink: "자동 깜빡임", micDefault: "기본 마이크", micSens: "마이크 감도", blinkSens: "눈 감김 감도 (웹캠)",
         colorH: "색상 커스터마이징", hair: "머리색", eye: "눈동자색", cOrig: "원본", cPink: "핑크", cLav: "라벤더", cSky: "하늘", cBrown: "브라운", cDark: "다크",
@@ -503,14 +520,14 @@
         emoteH: "감정 표정 (Q~I)", winkL: "윙크L [Q]", winkR: "윙크R [W]", angry: "화남 [E]", happy: "웃음 [R]", cry: "눈물 [T]", heart: "하트 [Y]", shock: "멘붕 [U]", sleep: "졸음 [I]",
         wind: "바람 세기", physics: "물리 탄성", yaw: "수동 고개 좌우 (Yaw)", zoom: "확대/축소", flip: "↔ 좌우 반전",
         outH: "OBS 출력 / 저장", bgSeason: "계절 배경", bgTransparent: "투명 (OBS)", bgChroma: "크로마키",
-        copyUrl: "📋 현재 설정 OBS URL 복사", copied: "✅ 복사 완료! OBS에 붙여넣으세요", obsHide: "OBS 방송용 UI 숨기기 (H)", download: "📦 원본 소스 + PSD + 리깅 ZIP 다운로드", reset: "설정 초기화",
+        copyUrl: "📋 현재 설정 OBS URL 복사", copied: "✅ 복사 완료! OBS에 붙여넣으세요", obsHide: "OBS 방송용 UI 숨기기 (H)", download: "📦 전체 키트 ZIP 다운로드", reset: "설정 초기화",
         hint: "마우스/웹캠 2.5D 고개 회전 · 단축키: 1~4 계절 · Q~I 표정 · M 마이크 · C 웹캠 · H OBS",
         fileHelp: "파일(file://)로 열린 상태라 URL 복사를 할 수 없습니다.\nOBS 브라우저 소스(로컬 파일)에서는 소스 우클릭 → '상호작용'에서 설정하면 자동 저장되며, config.js를 수정해도 됩니다.\n주소로 설정을 넘기려면 http(s) 서버/웹페이지에서 여세요.",
         copyFail: "클립보드 복사에 실패했습니다. 아래 주소를 직접 복사하세요:\n", micFail: "마이크를 시작하지 못했습니다 (권한/장치 확인): ", camFail: "웹캠 추적을 시작하지 못했습니다 (권한/네트워크 확인): ",
         resetDone: "저장된 설정을 지웠습니다. 다시 불러옵니다."
       },
       en: {
-        title: "4-Season 2D VTuber Template (Pro)", seasonH: "Season (1-4)", spring: "🌸 Spring", summer: "☀️ Summer", autumn: "🍂 Autumn", winter: "❄️ Winter",
+        title: "Sina VTuber Kit", styleH: "Style (5-8)", stBase: "Basic", stHigh: "High school", stCollege: "College", stCareer: "Career", seasonH: "Season outfit (1-4)", spring: "🌸 Spring", summer: "☀️ Summer", autumn: "🍂 Autumn", winter: "❄️ Winter",
         trackH: "Tracking (Webcam · Mic)", cam: "📷 Webcam tracking [C]", camOn: "🔴 Webcam ON", camLoading: "⏳ Loading...", mic: "🎤 Microphone [M]", micOn: "🔴 Mic ON",
         autoTalk: "Test talk", autoBlink: "Auto blink", micDefault: "Default microphone", micSens: "Mic sensitivity", blinkSens: "Blink sensitivity (webcam)",
         colorH: "Colors", hair: "Hair", eye: "Eyes", cOrig: "Original", cPink: "Pink", cLav: "Lavender", cSky: "Sky", cBrown: "Brown", cDark: "Dark",
@@ -519,14 +536,14 @@
         emoteH: "Expressions (Q-I)", winkL: "Wink L [Q]", winkR: "Wink R [W]", angry: "Angry [E]", happy: "Happy [R]", cry: "Cry [T]", heart: "Heart [Y]", shock: "Shock [U]", sleep: "Sleepy [I]",
         wind: "Wind", physics: "Hair physics", yaw: "Manual head turn (Yaw)", zoom: "Zoom", flip: "↔ Mirror",
         outH: "OBS output / Save", bgSeason: "Season BG", bgTransparent: "Transparent", bgChroma: "Chroma key",
-        copyUrl: "📋 Copy OBS URL with current settings", copied: "✅ Copied! Paste it into OBS", obsHide: "Hide UI for OBS (H)", download: "📦 Download source + PSD + rig ZIP", reset: "Reset settings",
+        copyUrl: "📋 Copy OBS URL with current settings", copied: "✅ Copied! Paste it into OBS", obsHide: "Hide UI for OBS (H)", download: "📦 Download the full kit (ZIP)", reset: "Reset settings",
         hint: "Mouse/webcam 2.5D head turn · Keys: 1-4 season · Q-I expressions · M mic · C webcam · H OBS",
         fileHelp: "This page is opened as a local file (file://), so a URL cannot be copied.\nIn an OBS Browser Source (Local file): right-click the source → Interact to change settings (they autosave), or edit config.js.\nTo pass settings by URL, open this page from an http(s) host.",
         copyFail: "Clipboard copy failed. Copy this URL manually:\n", micFail: "Could not start the microphone (check permission/device): ", camFail: "Could not start webcam tracking (check permission/network): ",
         resetDone: "Saved settings cleared. Reloading."
       },
       ja: {
-        title: "4シーズン2D VTuberテンプレート (Pro)", seasonH: "季節テーマ (1〜4)", spring: "🌸 春", summer: "☀️ 夏", autumn: "🍂 秋", winter: "❄️ 冬",
+        title: "シナちゃん VTuberキット", styleH: "スタイル (5〜8)", stBase: "ベーシック", stHigh: "女子高生", stCollege: "大学生", stCareer: "キャリア", seasonH: "季節の服 (1〜4)", spring: "🌸 春", summer: "☀️ 夏", autumn: "🍂 秋", winter: "❄️ 冬",
         trackH: "トラッキング (Webカメラ・マイク)", cam: "📷 Webカメラ追跡 [C]", camOn: "🔴 カメラ ON", camLoading: "⏳ 読み込み中...", mic: "🎤 マイク [M]", micOn: "🔴 マイク ON",
         autoTalk: "テスト発話", autoBlink: "自動まばたき", micDefault: "既定のマイク", micSens: "マイク感度", blinkSens: "まばたき感度 (カメラ)",
         colorH: "カラー", hair: "髪色", eye: "瞳の色", cOrig: "オリジナル", cPink: "ピンク", cLav: "ラベンダー", cSky: "スカイ", cBrown: "ブラウン", cDark: "ダーク",
@@ -535,7 +552,7 @@
         emoteH: "表情 (Q〜I)", winkL: "ウィンクL [Q]", winkR: "ウィンクR [W]", angry: "怒り [E]", happy: "笑顔 [R]", cry: "涙 [T]", heart: "ハート [Y]", shock: "ショック [U]", sleep: "眠い [I]",
         wind: "風の強さ", physics: "髪の揺れ", yaw: "手動 首の左右 (Yaw)", zoom: "拡大/縮小", flip: "↔ 左右反転",
         outH: "OBS出力 / 保存", bgSeason: "季節背景", bgTransparent: "透過 (OBS)", bgChroma: "クロマキー",
-        copyUrl: "📋 現在の設定のOBS URLをコピー", copied: "✅ コピーしました！OBSに貼り付けてください", obsHide: "OBS用にUIを隠す (H)", download: "📦 素材 + PSD + リグ ZIP をダウンロード", reset: "設定をリセット",
+        copyUrl: "📋 現在の設定のOBS URLをコピー", copied: "✅ コピーしました！OBSに貼り付けてください", obsHide: "OBS用にUIを隠す (H)", download: "📦 キット一式をダウンロード (ZIP)", reset: "設定をリセット",
         hint: "マウス/Webカメラで2.5D首振り · キー: 1〜4 季節 · Q〜I 表情 · M マイク · C カメラ · H OBS",
         fileHelp: "ローカルファイル(file://)で開いているためURLをコピーできません。\nOBSブラウザソース(ローカルファイル)ではソースを右クリック→「操作」で設定すると自動保存されます。config.js の編集でも設定できます。\nURLで設定を渡すにはhttp(s)のページとして開いてください。",
         copyFail: "クリップボードへのコピーに失敗しました。次のURLを手動でコピーしてください:\n", micFail: "マイクを開始できませんでした (権限/デバイスを確認): ", camFail: "カメラ追跡を開始できませんでした (権限/ネットワークを確認): ",
@@ -947,6 +964,7 @@
       u.search = ""; u.hash = "";
       u.searchParams.set("obs", "1");
       u.searchParams.set("season", state.season);
+      u.searchParams.set("style", state.style);
       u.searchParams.set("bg", state.bgMode);
       if (state.hairColor !== "original") u.searchParams.set("hair", state.hairColor.replace("#", ""));
       if (state.eyeColor !== "original") u.searchParams.set("eye", state.eyeColor.replace("#", ""));
@@ -979,6 +997,10 @@
       else if (k === "2") setSeason("summer");
       else if (k === "3") setSeason("autumn");
       else if (k === "4") setSeason("winter");
+      else if (k === "5") setStyle("base");
+      else if (k === "6") setStyle("highschool");
+      else if (k === "7") setStyle("college");
+      else if (k === "8") setStyle("career");
       else if (k === "q") document.getElementById("btnWinkL").click();
       else if (k === "w") document.getElementById("btnWinkR").click();
       else if (k === "e") document.getElementById("btnAngry").click();
@@ -1167,7 +1189,7 @@
         ctx.strokeStyle = "#22252a";
         ctx.lineWidth = 4.5;
         ctx.fillStyle = "rgba(200, 235, 255, 0.16)";
-        const lx = 426 + px, rx = 598 + px, ey = 452 + py;
+        const lx = M.eyeLx + px, rx = M.eyeRx + px, ey = M.eyeY + py;
         ctx.beginPath(); ctx.roundRect(lx - 48, ey - 32, 96, 64, 16); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.roundRect(rx - 48, ey - 32, 96, 64, 16); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(lx + 48, ey - 6); ctx.lineTo(rx - 48, ey - 6); ctx.stroke();
@@ -1276,7 +1298,7 @@
       ctx.save();
       const w = Math.max(7, 19 + wide * (wide > 0 ? 9 : 10) + open * 3);
       const h = 2.5 + open * (19 - wide * 4);
-      ctx.fillStyle = "#3a1e24"; ctx.strokeStyle = "#1a1a1a"; ctx.lineWidth = 4;
+      ctx.fillStyle = "#3a1e24"; ctx.strokeStyle = M.lip || "#1a1a1a"; ctx.lineWidth = M.lip && M.lip !== "#1a1a1a" ? 5.5 : 4;
       ctx.beginPath(); ctx.ellipse(cx, cy + open * 5, w, h, 0, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
       if (open > 0.4) {
@@ -1328,8 +1350,8 @@
       }
       if (state.heart) {
         ctx.save(); ctx.fillStyle = "#ff4d79";
-        for (const cx of [426, 598]) {
-          const hx = cx + px, hy = 452 + py;
+        for (const cx of [M.eyeLx, M.eyeRx]) {
+          const hx = cx + px, hy = M.eyeY + py;
           ctx.beginPath();
           ctx.moveTo(hx, hy + 10);
           ctx.bezierCurveTo(hx - 16, hy - 4, hx - 10, hy - 18, hx, hy - 7);
@@ -1471,7 +1493,7 @@
       ctx.translate(512 + yaw * 5, 615 + pitch * 4 + breath + voiceBounceY);
       ctx.rotate((roll * Math.PI) / 180);
       ctx.translate(-512, -615);
-      drawCurvedHair(getImg("hair_back"), 130, 706, -yaw * 5, -pitch * 2, backX, sideLY, 170, 520);
+      drawCurvedHair(getImg("hair_back"), 130, M.hairEnd, -yaw * 4, -pitch * 2, backX, sideLY, Math.round((M.hairEnd - 130) / 3.4), 520);
       ctx.restore();
 
       // 2. Body / Illustrated Seasonal Outfit (follows head yaw/pitch subtly for organic neck connection)
@@ -1483,7 +1505,7 @@
       ctx.save();
       ctx.fillStyle = "rgba(195, 180, 185, 0.14)";
       ctx.beginPath();
-      ctx.ellipse(512 + yaw * 14, 640 + pitch * 6, 48, 16, 0, 0, Math.PI * 2);
+      ctx.ellipse(512 + yaw * 26, 640 + pitch * 6, 48, 16, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
       ctx.restore();
@@ -1498,9 +1520,11 @@
       // Head turn = each layer is warped like a surface on a turning ball: the middle slides, the silhouette stays.
       // Features slide the most, hair a bit less, the skin outline least, back hair the other way.
       const px = yaw * 31, py = pitch * 12;                 // where the face centre ends up (anchor for overlays)
-      const HX = yaw * 4, FT = yaw * 0.18, FR = 180;        // features turn up to ~21 degrees
+      // Ratios fitted to a drawn three-quarter view of this character: the silhouette stays, the chin travels ~0.75x the mouth,
+      // the far eye narrows to ~0.7x and the near eye widens to ~1.15x at full turn.
+      const HX = yaw * 4, FT = yaw * 0.18, FR = 180;
 
-      warpDraw(mainCtx, rawImages.face_base, yaw * 0.07, FR, 512, HX, pitch * 4 + jawDrop * 0.25);
+      warpDraw(mainCtx, rawImages.face_base, yaw * 0.135, FR, 512, HX, pitch * 4 + jawDrop * 0.25);
 
       // --- facial features, drawn in rest coordinates on an offscreen canvas, then warped as one sheet ---
       fctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1520,13 +1544,13 @@
         const irisX = (state.gazeX + state.saccadeX) * 11;
         const irisY = (state.gazeY + state.saccadeY) * 7;
         for (const side of ["L", "R"]) {
-          const cx = side === "L" ? 426 : 598;
+          const cx = side === "L" ? M.eyeLx : M.eyeRx;
           const blink = side === "L" ? state.blinkL : state.blinkR;
           if (blink > 0.65) {
-            drawEyeClosedArc(cx, 454, state.happy, state.sleep);
+            drawEyeClosedArc(cx, M.eyeY + 2, state.happy, state.sleep);
           } else {
             ctx.save();
-            ctx.translate(cx, 452); ctx.scale(1, 1 - blink * 0.85); ctx.translate(-cx, -452);
+            ctx.translate(cx, M.eyeY); ctx.scale(1, 1 - blink * 0.85); ctx.translate(-cx, -M.eyeY);
             if (rawImages[`sclera_${side}`]) ctx.drawImage(rawImages[`sclera_${side}`], 0, 0);
             const irisImg = getImg(`iris_${side}`);
             if (irisImg) ctx.drawImage(irisImg, irisX, irisY);
@@ -1535,7 +1559,7 @@
           }
         }
         // Eyebrows: webcam drives each brow (raise / lower + tilt); otherwise the expression buttons do
-        for (const [side, cx, sgn] of [["L", 426, 1], ["R", 598, -1]]) {
+        for (const [side, cx, sgn] of [["L", M.eyeLx, 1], ["R", M.eyeRx, -1]]) {
           const img = rawImages[`eyebrow_${side}`];
           if (!img) continue;
           const camV = state.camActive ? (side === "L" ? state.browL : state.browR) : 0;
@@ -1544,14 +1568,14 @@
           else if (state.happy) dy -= 8;
           else if (!state.camActive) dy -= state.blinkL * 2;
           ctx.save();
-          ctx.translate(cx, 384 + dy); ctx.rotate(ang); ctx.translate(-cx, -(384 + dy));
+          ctx.translate(cx, M.browY + dy); ctx.rotate(ang); ctx.translate(-cx, -(M.browY + dy));
           ctx.drawImage(img, 0, dy);
           ctx.restore();
         }
         if (state.mouthOpen < 0.08) {
           if (rawImages.mouth_closed) ctx.drawImage(rawImages.mouth_closed, 0, 0);
         } else {
-          drawVowelMouth(512, 581, state.mouthOpen, state.mouthWide);
+          drawVowelMouth(M.mouthX, M.mouthY, state.mouthOpen, state.mouthWide);
         }
       } finally { ctx = mainCtx; }
       warpDraw(mainCtx, featCv, FT, FR, 512, HX, pitch * 11);
@@ -1561,11 +1585,11 @@
       hctx.clearRect(0, 0, 1024, 1024);
       ctx = hctx;
       try {
-        drawCurvedHair(getImg("hair_side_L"), 130, 706, 0, 0, sideLX, sideLY, 170, 430);
-        drawCurvedHair(getImg("hair_side_R"), 130, 706, 0, 0, sideRX, sideRY, 170, 430);
+        drawCurvedHair(getImg("hair_side_L"), 130, M.hairEnd, 0, 0, sideLX, sideLY, Math.round((M.hairEnd - 130) / 3.4), 430);
+        drawCurvedHair(getImg("hair_side_R"), 130, M.hairEnd, 0, 0, sideRX, sideRY, Math.round((M.hairEnd - 130) / 3.4), 430);
         drawCurvedHair(getImg("hair_bangs"), 130, 470, 0, 0, bangsX * 0.5, 0, 110, 300);
       } finally { ctx = mainCtx; }
-      warpDraw(mainCtx, hairCv, yaw * 0.085, 238, 512, HX, pitch * 6);
+      warpDraw(mainCtx, hairCv, yaw * 0.115, 238, 512, HX, pitch * 6);
 
       drawAccessories(px, py, accSway, yaw);
       drawEmoteEffects(px, py, now);
@@ -1577,18 +1601,36 @@
 
     }
 
-    let loaded = 0;
-    LAYER_NAMES.forEach(name => {
-      const img = new Image();
-      img.onload = () => {
-        rawImages[name] = img;
-        loaded++;
-        if (loaded === LAYER_NAMES.length) {
-          refreshTints();
-          requestAnimationFrame(render);
-        }
-      };
-      img.src = `./layers/${name}.png`;
+    function loadStyle(style) {
+      if (styleImages[style]) return styleImages[style].ready;
+      const store = { images: {} };
+      const names = LAYER_NAMES.concat(OPTIONAL_LAYERS[style] || []);
+      store.ready = Promise.all(names.map(name => new Promise(res => {
+        const img = new Image();
+        img.onload = () => { store.images[name] = img; res(); };
+        img.onerror = () => res();                 // a missing optional layer must never block the avatar
+        img.src = `./layers/${style}/${name}.png`;
+      }))).then(() => store.images);
+      styleImages[style] = store;
+      return store.ready;
+    }
+    let styleToken = 0;
+    function setStyle(style) {
+      if (!STYLES[style]) style = "base";
+      state.style = style;
+      document.querySelectorAll(".style-btn").forEach(b => b.classList.toggle("active", b.dataset.style === style));
+      const token = ++styleToken;
+      return loadStyle(style).then(images => {
+        if (token !== styleToken) return;          // a newer choice won
+        rawImages = images; M = STYLES[style];
+        for (const k of Object.keys(tintedCache)) delete tintedCache[k];
+        refreshTints();
+      });
+    }
+    document.querySelectorAll(".style-btn").forEach(b => { b.onclick = () => setStyle(b.dataset.style); });
+    setStyle(state.style).then(() => {
+      requestAnimationFrame(render);
+      Object.keys(STYLES).forEach(loadStyle);      // warm the other styles so switching is instant
     });
   </script>
 </body>

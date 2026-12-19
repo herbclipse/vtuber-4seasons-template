@@ -3,328 +3,119 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>[HTML/PSD] 4계절 120FPS 2D 버튜버 리깅 템플릿 — BOOTH Sample</title>
+  <title>시나쨩 전용 버튜버 키트</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      background: #f5f5f7;
-      color: #22252a;
-      line-height: 1.65;
-    }
-    a { color: inherit; text-decoration: none; }
-
-    .topbar {
-      background: #fff;
-      border-bottom: 1px solid #e5e7eb;
-      padding: 12px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 16px;
-      color: #fc4d50;
-    }
-    .brand span.sub {
-      font-size: 12px;
-      font-weight: 600;
-      color: #6b7280;
-      background: #f3f4f6;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-    .top-actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-    .btn-sm {
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      border: 1px solid #d1d5db;
-      background: #fff;
-      cursor: pointer;
-    }
-    .btn-sm.primary {
-      background: #fc4d50;
-      border-color: #fc4d50;
-      color: #fff;
-    }
-
-    .container {
-      max-width: 1120px;
-      margin: 28px auto;
-      padding: 0 20px 60px;
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
-
-    .hero-card {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 16px;
-      padding: 24px;
-      display: grid;
-      grid-template-columns: 1.25fr 0.9fr;
-      gap: 28px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
-    }
-    @media (max-width: 900px) {
-      .hero-card { grid-template-columns: 1fr; }
-    }
-
-    .demo-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .demo-frame {
-      width: 100%;
-      height: 560px;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      background: #12141a;
-    }
-    .demo-caption {
-      font-size: 12.5px;
-      color: #6b7280;
-      text-align: center;
-    }
-
-    .product-info {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .tag {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #4b5563;
-      background: #f3f4f6;
-      padding: 3px 9px;
-      border-radius: 6px;
-    }
-    h1 {
-      font-size: 22px;
-      font-weight: 800;
-      line-height: 1.35;
-      color: #111827;
-    }
-    .price-box {
-      background: #fff5f5;
-      border: 1px solid #ffd6d7;
-      border-radius: 10px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-    }
-    .price-label { font-size: 13px; color: #b91c1c; font-weight: 600; }
-    .price-val { font-size: 22px; font-weight: 800; color: #fc4d50; }
-
-    .cta-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .btn-lg {
-      display: block;
-      text-align: center;
-      padding: 14px 18px;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 700;
-      transition: transform 0.1s, opacity 0.15s;
-    }
-    .btn-lg:hover { opacity: 0.92; }
-    .btn-lg.buy {
-      background: #fc4d50;
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(252, 77, 80, 0.28);
-    }
-    .btn-lg.outline {
-      background: #fff;
-      color: #1f2937;
-      border: 1px solid #d1d5db;
-    }
-
-    .spec-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    .spec-table th, .spec-table td {
-      padding: 8px 6px;
-      border-bottom: 1px solid #f0f1f3;
-      text-align: left;
-    }
-    .spec-table th { color: #6b7280; font-weight: 600; width: 38%; }
-    .spec-table td { color: #111827; font-weight: 500; }
-
-    .section-card {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 16px;
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .section-card h2 {
-      font-size: 18px;
-      font-weight: 800;
-      border-left: 4px solid #fc4d50;
-      padding-left: 10px;
-    }
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-    }
-    .feature-item {
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .feature-item h3 { font-size: 14.5px; margin-bottom: 6px; color: #111827; }
-    .feature-item p { font-size: 13px; color: #4b5563; }
-
-    .code-box {
-      background: #16181d;
-      color: #e5e7eb;
-      padding: 14px 16px;
-      border-radius: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12.5px;
-      overflow-x: auto;
-    }
-    ul.clean { padding-left: 20px; font-size: 14px; color: #374151; }
-    ul.clean li { margin-bottom: 6px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif; background: #fff7fb; color: #2b2330; line-height: 1.7; }
+    a { color: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header { padding: 56px 0 28px; text-align: center; }
+    .tag { display: inline-block; font-size: 13px; font-weight: 700; color: #d6478f; background: #ffe3f1; padding: 4px 14px; border-radius: 999px; margin-bottom: 14px; }
+    h1 { font-size: clamp(26px, 5vw, 42px); line-height: 1.3; letter-spacing: -0.5px; }
+    h1 em { font-style: normal; color: #d6478f; }
+    .lead { margin-top: 14px; color: #5c5263; font-size: 16px; }
+    .cta { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 13px 24px; border-radius: 12px; font-weight: 800; font-size: 15px; text-decoration: none; border: 2px solid #d6478f; }
+    .btn.main { background: #d6478f; color: #fff; box-shadow: 0 8px 20px rgba(214, 71, 143, .28); }
+    .btn.sub { background: #fff; color: #d6478f; }
+    .demo { margin: 26px 0 8px; border-radius: 18px; overflow: hidden; border: 1px solid #f3cfe2; box-shadow: 0 18px 44px rgba(120, 40, 90, .12); background: #12141a; }
+    .demo iframe { width: 100%; height: 760px; border: 0; display: block; }
+    .note { font-size: 13px; color: #8a7d92; text-align: center; }
+    section { padding: 40px 0 8px; }
+    h2 { font-size: 24px; margin-bottom: 16px; }
+    h2 span { color: #d6478f; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .card { background: #fff; border: 1px solid #f3d9e8; border-radius: 14px; padding: 16px 18px; }
+    .card b { display: block; margin-bottom: 4px; font-size: 15.5px; }
+    .card p { font-size: 14px; color: #5c5263; }
+    ol.steps { counter-reset: s; list-style: none; display: grid; gap: 12px; }
+    ol.steps li { counter-increment: s; background: #fff; border: 1px solid #f3d9e8; border-radius: 14px; padding: 14px 18px 14px 58px; position: relative; font-size: 15px; }
+    ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 13px; width: 30px; height: 30px; border-radius: 50%; background: #d6478f; color: #fff; font-weight: 800; display: grid; place-items: center; }
+    code, kbd { background: #f6e9f1; border-radius: 6px; padding: 1px 7px; font-size: 13.5px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #f3d9e8; border-radius: 14px; overflow: hidden; font-size: 14.5px; }
+    th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid #f7e6ef; vertical-align: top; }
+    th { width: 190px; color: #d6478f; white-space: nowrap; }
+    tr:last-child th, tr:last-child td { border-bottom: 0; }
+    pre { background: #2b2330; color: #ffe9f5; border-radius: 14px; padding: 16px 18px; font-size: 13.5px; overflow-x: auto; line-height: 1.6; }
+    footer { padding: 46px 0 60px; text-align: center; color: #8a7d92; font-size: 13.5px; }
+    @media (max-width: 720px) { .demo iframe { height: 1180px; } th { width: 120px; white-space: normal; } }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      BOOTH Style Demo <span class="sub">VTuber HTML Template</span>
-    </div>
-    <div class="top-actions">
-      <a href="./live.html" class="btn-sm" target="_blank">전체화면 데모</a>
-      <a href="./vtuber_4seasons_template.zip" download="vtuber_4seasons_template.zip" class="btn-sm primary">ZIP 다운로드</a>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="hero-card">
-      <div class="demo-box">
-        <iframe src="./live.html" class="demo-frame" title="4계절 2D 버튜버 라이브 데모" allow="microphone; camera"></iframe>
-        <div class="demo-caption">▲ 마우스/웹캠으로 2.5D 고개 회전! 계절(1~4), 머리/눈색, 소품, 책상/손, 표정(Q~I)을 바로 테스트해 보세요.</div>
+  <div class="wrap">
+    <header>
+      <div class="tag">★ 시나쨩 한정판 ★</div>
+      <h1>오직 <em>"시나"쨩</em>만을 위해 준비했다능..</h1>
+      <p class="lead">웹캠 켜면 고개도 눈도 입도 따라 움직이는 2D 버튜버 키트라능. 설치 그런 거 없고, 압축 풀어서 OBS에 넣으면 끝이라능 (｀・ω・´)ゞ</p>
+      <div class="cta">
+        <a class="btn main" href="./sina_vtuber_kit.zip" download>통째로 다운로드 (ZIP) 받아가라능</a>
+        <a class="btn sub" href="./live.html" target="_blank">전체 화면으로 만져보기</a>
       </div>
+    </header>
 
-      <div class="product-info">
-        <div class="tags">
-          <span class="tag">#VTuber</span>
-          <span class="tag">#OBS_BrowserSource</span>
-          <span class="tag">#HTML템플릿</span>
-          <span class="tag">#4계절</span>
-          <span class="tag">#120FPS</span>
-          <span class="tag">#PSD포함</span>
-        </div>
+    <div class="demo"><iframe src="./live.html" title="시나쨩 버튜버 데모" allow="microphone; camera"></iframe></div>
+    <p class="note">↑ 바로 만져볼 수 있다능. 마우스를 올리면 고개가 따라오고, 오른쪽 패널에서 스타일·계절 옷을 바꿀 수 있다능.</p>
 
-        <h1>[HTML + PSD] 4계절 120FPS 2D 버튜버 리깅 템플릿 (OBS 바로 적용)</h1>
-
-        <div class="price-box">
-          <span class="price-label">GitHub Pages 배포용 샘플</span>
-          <span class="price-val">FREE / ZIP</span>
-        </div>
-
-        <div class="cta-stack">
-          <a href="./vtuber_4seasons_template.zip" download="vtuber_4seasons_template.zip" class="btn-lg buy">
-            📦 템플릿 전체 다운로드 (.zip · 5.0MB)
-          </a>
-          <a href="./live.html?obs=1&season=spring&bg=transparent" target="_blank" class="btn-lg outline">
-            🎥 OBS 투명 배경 모드 미리보기
-          </a>
-        </div>
-
-        <table class="spec-table">
-          <tr><th>지원 환경</th><td>OBS Studio (로컬 파일), 모든 최신 브라우저</td></tr>
-          <tr><th>해상도 / FPS</th><td>1024 × 1024 · 최대 120~144 FPS 물리 연산</td></tr>
-          <tr><th>계절 테마</th><td>봄(🌸) · 여름(☀️) · 가을(🍂) · 겨울(❄️)</td></tr>
-          <tr><th>포함 원본</th><td>HTML 리깅 엔진, config.js, PSD, PNG 22종 · 한/영/일 UI</td></tr>
-          <tr><th>특수 기능</th><td>마이크 실시간 립싱크, 메쉬 머리카락 물리</td></tr>
-        </table>
+    <section>
+      <h2>이 키트, <span>뭐가 들어있냐면</span></h2>
+      <div class="grid">
+        <div class="card"><b>스타일 4종</b><p>기본 · 여고생(양갈래) · 20대 청순 대학생(긴 생머리) · 30대 커리어우먼(단발). 헤어도 화장도 전부 다르다능.</p></div>
+        <div class="card"><b>계절 옷 16벌</b><p>스타일마다 봄·여름·가을·겨울 옷이 따로 있다능. 교복, 가디건, 재킷, 코트까지 풀세트.</p></div>
+        <div class="card"><b>웹캠 추적</b><p>고개 돌리기·끄덕이기·기울이기, 눈 깜빡임, 눈동자, 눈썹, 입 모양까지 따라온다능. 캠 없어도 마우스로 움직인다능.</p></div>
+        <div class="card"><b>마이크 립싱크</b><p>목소리로 아·이·우·에·오 입 모양을 맞춰준다능. 캠이 켜져 있으면 실제 입술을 우선한다능.</p></div>
+        <div class="card"><b>표정 8종 + 꾸미기</b><p>윙크·화남·웃음·눈물·하트·멘붕·졸음. 머리색·눈동자색도 바꿀 수 있다능.</p></div>
+        <div class="card"><b>원본 PSD 포함</b><p>스타일별 PSD 4개와 파츠 PNG 전부 들어있다능. 나중에 고쳐 그리고 싶으면 그대로 쓰면 된다능.</p></div>
       </div>
     </section>
 
-    <section class="section-card">
-      <h2>✨ 주요 특징</h2>
-      <div class="feature-grid">
-        <div class="feature-item">
-          <h3>🎭 2.5D 고개 회전 & 웹캠 추적</h3>
-          <p>눈동자만 움직이는 게 아니라 얼굴 윤곽·눈·앞머리·뒷머리가 깊이감 있게 2.5D로 회전하며, 웹캠(MediaPipe) 연결 시 내 얼굴을 그대로 따라 합니다.</p>
-        </div>
-        <div class="feature-item">
-          <h3>🎨 머리·눈 색상 & 소품 커스터마이징</h3>
-          <p>선화는 유지한 채 머리색/눈색을 컬러 피커로 바꾸고, 고양이귀·안경·헤드셋·리본·마이크·책상(키보드 손)을 조합할 수 있습니다.</p>
-        </div>
-        <div class="feature-item">
-          <h3>🌸 4계절 의상 & 120FPS 메쉬 물리</h3>
-          <p>봄·여름·가을·겨울 의상과 파티클, 그리고 고개 움직임과 바람에 따라 S자로 찰랑거리는 120FPS 머리카락 물리를 지원합니다.</p>
-        </div>
-        <div class="feature-item">
-          <h3>📋 원클릭 OBS URL & PSD 포함</h3>
-          <p>설정한 그대로 <code>OBS URL 복사</code> 버튼 한 번이면 적용 완료! 포토샵/Live2D용 <code>vtuber_layers.psd</code>도 함께 제공됩니다.</p>
-        </div>
-      </div>
+    <section>
+      <h2>사용법, <span>5분 컷이라능</span></h2>
+      <ol class="steps">
+        <li>위의 <b>통째로 다운로드</b>를 눌러 <code>sina_vtuber_kit.zip</code>을 받고 압축을 푼다능.</li>
+        <li>OBS에서 <b>소스 추가 → 브라우저</b>를 고르고, <b>로컬 파일</b>에 체크한 뒤 압축 푼 폴더의 <code>index.html</code>을 고른다능. 너비 <code>1024</code>, 높이 <code>1024</code>로 맞추면 된다능.</li>
+        <li>소스를 <b>우클릭 → 상호작용</b>으로 열어서 스타일·계절·배경(투명)을 고른다능. 고른 건 자동 저장되니까 다음에 켜도 그대로라능.</li>
+        <li>같은 창에서 <b>웹캠 추적</b>과 <b>마이크</b> 버튼을 누른다능. 캠을 켠 직후 1초 동안은 정면을 보고 있어 달라능(그 자세를 정면으로 기억한다능).</li>
+        <li>마지막으로 <b>OBS 방송용 UI 숨기기</b>(<kbd>H</kbd>)를 누르면 캐릭터만 남는다능. 방송 시작이라능!</li>
+      </ol>
+      <p class="note" style="margin-top:12px">OBS 브라우저 소스에서 캠·마이크 권한이 안 잡히면, <code>index.html</code>을 크롬에서 열어 크로마키 배경으로 두고 OBS <b>창 캡처</b>로 잡아도 된다능.</p>
     </section>
 
-    <section class="section-card">
-      <h2>📁 ZIP 압축 해제 후 바로 쓰는 구성</h2>
-      <p style="font-size:14px; color:#4b5563;">복잡한 설치나 코딩 프로그램 없이, 압축을 풀고 <code>index.html</code>만 열면 바로 동작합니다.</p>
-      <div class="code-box">vtuber_4seasons_template/
-├── index.html          # OBS & 브라우저에서 바로 여는 메인 리깅 파일
-├── config.js           # 메모장으로 열어서 수정하는 설정 파일 (계절, 마이크 감도, 바람)
-├── vtuber_layers.psd   # 포토샵 / Live2D Cubism용 레이어 분리 원본 PSD
-├── vtuber_base.jpg     # 캐릭터 원화 샘플
-├── README.md           # 사용 설명서
-└── layers/             # 22개 분리된 투명 PNG 파츠 (머리카락 1장 통합·코·볼터치·좌우 귀 분리) (교체 가능)</div>
+    <section>
+      <h2>단축키 <span>치트시트</span></h2>
+      <table>
+        <tr><th><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></th><td>계절 옷: 봄 · 여름 · 가을 · 겨울</td></tr>
+        <tr><th><kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd></th><td>스타일: 기본 · 여고생 · 대학생 · 커리어우먼</td></tr>
+        <tr><th><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd></th><td>윙크(왼쪽) · 윙크(오른쪽) · 화남 · 웃음</td></tr>
+        <tr><th><kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd></th><td>눈물 · 하트 · 멘붕 · 졸음</td></tr>
+        <tr><th><kbd>C</kbd> / <kbd>M</kbd></th><td>웹캠 추적 켜기·끄기 / 마이크 켜기·끄기</td></tr>
+        <tr><th><kbd>H</kbd></th><td>조작 패널 숨기기·보이기 (방송용)</td></tr>
+      </table>
     </section>
 
-    <section class="section-card">
-      <h2>🎥 OBS Studio 적용 방법 (3단계)</h2>
-      <ul class="clean">
-        <li><strong>1단계:</strong> 다운로드한 <code>vtuber_4seasons_template.zip</code>의 압축을 풉니다.</li>
-        <li><strong>2단계:</strong> OBS에서 <strong>소스 추가 &gt; 브라우저</strong>를 누르고, <strong>로컬 파일</strong>을 체크해 <code>index.html</code>을 선택합니다. (너비 <code>1024</code>, 높이 <code>1024</code>)</li>
-        <li><strong>3단계:</strong> <strong>투명 (OBS)</strong> 버튼을 누른 뒤 키보드 <strong><code>H</code></strong>를 누르면 UI가 숨겨집니다.</li>
-      </ul>
-      <div class="code-box"># URL 파라미터로 한 번에 설정하기 (선택 사항)
-index.html?obs=1&amp;season=winter&amp;bg=transparent</div>
+    <section>
+      <h2>잘 안 될 때 <span>이것부터</span></h2>
+      <table>
+        <tr><th>눈이 자꾸 감긴다</th><td>패널의 <b>눈 감김 감도 (웹캠)</b>를 낮춘다능. 얼굴이 어두우면 더 심해지니 조명을 밝게 해달라능.</td></tr>
+        <tr><th>고개가 삐딱하다</th><td>웹캠 버튼을 껐다 켜고 1초간 정면을 본다능. 그때 자세가 새 기준이 된다능.</td></tr>
+        <tr><th>입이 안 움직인다</th><td>마이크 장치를 목록에서 다시 고르고, 게이지가 움직이는지 본다능. 안 움직이면 <b>마이크 감도</b>를 올린다능.</td></tr>
+        <tr><th>배경을 지우고 싶다</th><td>배경을 <b>투명 (OBS)</b>으로 바꾼다능. 크로마키가 필요하면 <b>크로마키</b>(초록)도 있다능.</td></tr>
+        <tr><th>처음 상태로</th><td>패널 맨 아래 <b>설정 초기화</b>를 누른다능.</td></tr>
+      </table>
     </section>
 
-    <section class="section-card">
-      <h2>📜 이용 안내</h2>
-      <ul class="clean">
-        <li>HTML 리깅 엔진과 템플릿 구조는 자유롭게 수정·재배포하실 수 있습니다.</li>
-        <li>포함된 샘플 캐릭터(<code>vtuber_base.jpg</code> 및 <code>layers/*.png</code>)는 AI로 생성된 예시 이미지이므로, 상업적 유료 판매 시에는 직접 그린 원화로 교체하거나 판매 플랫폼의 AI 표기 규정을 확인해 주세요.</li>
-      </ul>
+    <section>
+      <h2>ZIP <span>안에 든 것</span></h2>
+      <pre>sina_vtuber_kit/
+├─ index.html        ← OBS에 넣는 본체 (더블클릭해도 열린다능)
+├─ config.js         ← 시작 스타일·계절·배경 같은 기본값 (메모장으로 수정)
+├─ 가이드.txt         ← 이 페이지의 사용법 요약
+├─ layers/           ← 스타일별 파츠 PNG (base · highschool · college · career)
+├─ psd/              ← 스타일별 원본 PSD 4개
+└─ reference/        ← 스타일별 완성 그림</pre>
+      <p class="note" style="margin-top:12px">웹캠 추적만 인터넷이 필요하다능(얼굴 인식 모델을 받아온다능). 나머지는 오프라인에서도 돌아간다능.</p>
     </section>
-  </main>
+
+    <footer>시나쨩 방송 흥해라능.. 🌸</footer>
+  </div>
 </body>
 </html>

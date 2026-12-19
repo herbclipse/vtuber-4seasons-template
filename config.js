@@ -1,8 +1,10 @@
 /**
- * 4계절 2D 버튜버 HTML 템플릿 설정 파일 (메모장으로 수정 가능)
- * 또는 화면 우측 하단 'OBS URL 복사' 버튼을 누르면 모든 설정이 URL에 자동 저장됩니다.
+ * 시작 기본값 (메모장으로 수정 가능). 화면에서 바꾼 값은 자동 저장되어 이 값보다 우선합니다.
  */
 window.VTUBER_CONFIG = {
+  // 기본 스타일: "base" | "highschool" | "college" | "career"
+  defaultStyle: "base",
+
   // 기본 계절: "spring" | "summer" | "autumn" | "winter"
   defaultSeason: "spring",
 
