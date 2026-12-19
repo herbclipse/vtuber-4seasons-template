@@ -368,7 +368,7 @@
     };
 
     const LAYER_NAMES = [
-      "body", "hair_back", "ear_L", "ear_R", "face_base", "blush_L", "blush_R", "nose",
+      "body", "hair_back", "face_base", "blush_L", "blush_R", "nose",
       "hair_front",
       "sclera_L", "sclera_R",
       "iris_L", "iris_R",
@@ -1443,24 +1443,6 @@
       }
       }
       ctx.restore();
-
-      // Ears anchored to head (never sway with wind!)
-      for (const side of ["L", "R"]) {
-        const img = rawImages[`ear_${side}`];
-        if (!img) continue;
-        const dir = side === "L" ? -1 : 1;
-        const far = Math.max(0, -dir * yaw);     // ear on the side turning away
-        const near = Math.max(0, dir * yaw);     // ear on the side turning toward the viewer
-        const alpha = Math.max(0, 1 - far * 1.1);
-        if (alpha < 0.02) continue;
-        const ex = side === "L" ? 314 : 710;
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.translate(yaw * 10 - dir * far * 26 + dir * near * 4, pitch * 7);
-        ctx.translate(ex, 457); ctx.scale(1 - far * 0.35 + near * 0.12, 1); ctx.translate(-ex, -457);
-        ctx.drawImage(img, 0, 0);
-        ctx.restore();
-      }
 
       // Front hair: one layer (bangs + side locks), so strands are never cut by a layer border. Ears sit behind it.
       drawCurvedHair(getImg("hair_front"), 130, 706, yaw * 12, pitch * 8, (sideLX + sideRX) / 2, sideLY, 170);
