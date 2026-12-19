@@ -22,6 +22,13 @@ window.VTUBER_CONFIG = {
   // 책상/키보드 손 모드 (true / false)
   deskMode: false,
 
+  // UI 언어: ""(브라우저 자동) | "ko" | "en" | "ja"  /  UI language
+  language: "",
+
+  // 확대 배율 (1.0 = 100%), 좌우 반전  /  zoom & mirror
+  zoom: 1.0,
+  flip: false,
+
   // 물리 / 바람 설정
   windStrength: 0.35,
   physicsScale: 1.0,

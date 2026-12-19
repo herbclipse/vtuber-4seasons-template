@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <title>4계절 2D 버튜버 HTML 템플릿 (BOOTH Pro Edition)</title>
+  <title>4-Season 2D VTuber HTML Template</title>
   <script src="./config.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -204,6 +204,25 @@
     }
     .dl-btn:hover { background: #383f4e; }
     #camVideo { display: none; }
+    body { overflow-x: hidden; }
+    .stage-wrap { overflow: hidden; }
+    body.obs-mode, body.obs-mode .stage-wrap { overflow: hidden; }
+    canvas { transform-origin: 50% 40%; }
+    .lang-row { display: flex; gap: 6px; justify-content: flex-end; margin-top: -6px; }
+    .lang-btn { padding: 3px 10px; font-size: 11.5px; }
+    .lang-btn.active { background: #4f7cff; border-color: #4f7cff; color: #fff; }
+    select.sel { width: 100%; background: #1b1e27; color: #e6edf3; border: 1px solid #3d4352; border-radius: 8px; padding: 6px 8px; font-size: 12px; }
+    .meter { position: relative; height: 10px; border-radius: 6px; background: #2d323e; overflow: hidden; margin: 6px 0 2px; }
+    .meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg, #2ea043, #e3b341 70%, #f85149); }
+    .meter b { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; opacity: .85; }
+    .beta { font-size: 9px; font-weight: 800; background: #6e7681; color: #fff; border-radius: 4px; padding: 0 4px; margin-left: 4px; vertical-align: middle; }
+    .toast-box { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 50; pointer-events: none; max-width: min(92vw, 520px); }
+    .toast { background: rgba(22, 27, 34, .96); color: #e6edf3; border: 1px solid #3d4352; border-left: 4px solid #4f7cff; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; line-height: 1.5; white-space: pre-line; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+    .toast.warn { border-left-color: #e3b341; }
+    .toast.err { border-left-color: #f85149; }
+    .toast.ok { border-left-color: #2ea043; }
+    body.obs-mode .toast-box { display: none; }
+    .reset-btn { width: 100%; margin-top: 6px; font-size: 11.5px; opacity: .8; }
   </style>
 </head>
 <body>
@@ -211,111 +230,129 @@
   <div class="stage-wrap">
     <div class="fps-badge" id="fpsBadge">-- FPS</div>
     <canvas id="stage" width="1024" height="1024"></canvas>
-    <div class="hint">마우스/웹캠 2.5D 고개 회전 · 단축키: 1~4 계절 · Q~I 표정 · M 마이크 · C 웹캠 · H OBS</div>
+    <div class="hint" id="hintText"></div>
   </div>
 
+  <div class="toast-box" id="toastBox"></div>
   <div class="panel">
-    <h1>4계절 2D 버튜버 템플릿 (Pro)</h1>
+    <div class="lang-row">
+      <button class="lang-btn" data-lang="ko">한국어</button>
+      <button class="lang-btn" data-lang="en">English</button>
+      <button class="lang-btn" data-lang="ja">日本語</button>
+    </div>
+    <h1 data-i18n="title"></h1>
 
     <div>
-      <h2>계절 테마 (1~4)</h2>
+      <h2 data-i18n="seasonH"></h2>
       <div class="grid-4">
-        <button class="season-btn active" data-season="spring">🌸 봄</button>
-        <button class="season-btn" data-season="summer">☀️ 여름</button>
-        <button class="season-btn" data-season="autumn">🍂 가을</button>
-        <button class="season-btn" data-season="winter">❄️ 겨울</button>
+        <button class="season-btn active" data-season="spring" data-i18n="spring"></button>
+        <button class="season-btn" data-season="summer" data-i18n="summer"></button>
+        <button class="season-btn" data-season="autumn" data-i18n="autumn"></button>
+        <button class="season-btn" data-season="winter" data-i18n="winter"></button>
       </div>
     </div>
 
     <div>
-      <h2>트래킹 (웹캠 · 마이크)</h2>
+      <h2 data-i18n="trackH"></h2>
       <div class="grid-2">
-        <button id="btnCam">📷 웹캠 추적 [C]</button>
-        <button id="btnMic">🎤 마이크 [M]</button>
-        <button id="btnAutoTalk">테스트 말하기</button>
-        <button id="btnAutoBlink" class="active">자동 깜빡임</button>
+        <button id="btnCam"></button>
+        <button id="btnMic"></button>
+        <button id="btnAutoTalk" data-i18n="autoTalk"></button>
+        <button id="btnAutoBlink" class="active" data-i18n="autoBlink"></button>
+      </div>
+      <select id="micDevice" class="sel" style="margin-top:8px" title="Microphone"></select>
+      <div class="meter" title="Mic level"><i id="micMeter"></i><b id="micThr"></b></div>
+      <div class="slider-row">
+        <div class="slider-head"><span data-i18n="micSens"></span><span id="micSensVal">180%</span></div>
+        <input id="micSensSlider" type="range" min="30" max="400" value="180" />
       </div>
     </div>
 
     <div>
-      <h2>색상 커스터마이징</h2>
+      <h2 data-i18n="colorH"></h2>
       <div class="color-row">
-        <span>머리색</span>
+        <span data-i18n="hair"></span>
         <div class="swatches" id="hairSwatches">
-          <button class="swatch active" data-color="original" style="background:#ffffff" title="원본"></button>
-          <button class="swatch" data-color="#ffd1dc" style="background:#ffd1dc" title="핑크"></button>
-          <button class="swatch" data-color="#d8c8ff" style="background:#d8c8ff" title="라벤더"></button>
-          <button class="swatch" data-color="#bce3ff" style="background:#bce3ff" title="하늘"></button>
-          <button class="swatch" data-color="#d9b38c" style="background:#d9b38c" title="브라운"></button>
-          <button class="swatch" data-color="#4a4e5a" style="background:#4a4e5a" title="다크"></button>
-          <input type="color" id="hairPicker" value="#ffd1dc" title="직접 선택" />
+          <button class="swatch active" data-color="original" style="background:#ffffff" data-i18n-title="cOrig"></button>
+          <button class="swatch" data-color="#ffd1dc" style="background:#ffd1dc" data-i18n-title="cPink"></button>
+          <button class="swatch" data-color="#d8c8ff" style="background:#d8c8ff" data-i18n-title="cLav"></button>
+          <button class="swatch" data-color="#bce3ff" style="background:#bce3ff" data-i18n-title="cSky"></button>
+          <button class="swatch" data-color="#d9b38c" style="background:#d9b38c" data-i18n-title="cBrown"></button>
+          <button class="swatch" data-color="#4a4e5a" style="background:#4a4e5a" data-i18n-title="cDark"></button>
+          <input type="color" id="hairPicker" value="#ffd1dc" data-i18n-title="cPick" />
         </div>
       </div>
       <div class="color-row">
-        <span>눈동자색</span>
+        <span data-i18n="eye"></span>
         <div class="swatches" id="eyeSwatches">
-          <button class="swatch active" data-color="original" style="background:#2b2b2b" title="원본"></button>
-          <button class="swatch" data-color="#e04f6d" style="background:#e04f6d" title="루비"></button>
-          <button class="swatch" data-color="#3b82f6" style="background:#3b82f6" title="사파이어"></button>
-          <button class="swatch" data-color="#10b981" style="background:#10b981" title="에메랄드"></button>
-          <button class="swatch" data-color="#f59e0b" style="background:#f59e0b" title="골드"></button>
-          <button class="swatch" data-color="#8b5cf6" style="background:#8b5cf6" title="바이올렛"></button>
-          <input type="color" id="eyePicker" value="#3b82f6" title="직접 선택" />
+          <button class="swatch active" data-color="original" style="background:#2b2b2b" data-i18n-title="cOrig"></button>
+          <button class="swatch" data-color="#e04f6d" style="background:#e04f6d" data-i18n-title="cRuby"></button>
+          <button class="swatch" data-color="#3b82f6" style="background:#3b82f6" data-i18n-title="cSapphire"></button>
+          <button class="swatch" data-color="#10b981" style="background:#10b981" data-i18n-title="cEmerald"></button>
+          <button class="swatch" data-color="#f59e0b" style="background:#f59e0b" data-i18n-title="cGold"></button>
+          <button class="swatch" data-color="#8b5cf6" style="background:#8b5cf6" data-i18n-title="cViolet"></button>
+          <input type="color" id="eyePicker" value="#3b82f6" data-i18n-title="cPick" />
         </div>
       </div>
     </div>
 
     <div>
-      <h2>소품 & 방송 연출</h2>
+      <h2 data-i18n="accH"></h2>
       <div class="grid-3">
-        <button class="acc-btn" data-acc="cat">🐱 고양이귀</button>
-        <button class="acc-btn" data-acc="glasses">👓 안경</button>
-        <button class="acc-btn" data-acc="headset">🎧 헤드셋</button>
-        <button class="acc-btn" data-acc="ribbon">🎀 리본</button>
-        <button class="acc-btn" data-acc="mic">🎙️ 마이크</button>
-        <button id="btnDesk">🎹 책상/손</button>
+        <button class="acc-btn" data-acc="cat"><span data-i18n="accCat"></span><span class="beta">β</span></button>
+        <button class="acc-btn" data-acc="glasses"><span data-i18n="accGlasses"></span><span class="beta">β</span></button>
+        <button class="acc-btn" data-acc="headset"><span data-i18n="accHeadset"></span><span class="beta">β</span></button>
+        <button class="acc-btn" data-acc="ribbon"><span data-i18n="accRibbon"></span><span class="beta">β</span></button>
+        <button class="acc-btn" data-acc="mic"><span data-i18n="accMic"></span><span class="beta">β</span></button>
+        <button id="btnDesk"><span data-i18n="desk"></span><span class="beta">β</span></button>
       </div>
     </div>
 
     <div>
-      <h2>감정 표정 (Q~I)</h2>
+      <h2 data-i18n="emoteH"></h2>
       <div class="grid-4">
-        <button id="btnWinkL">윙크L [Q]</button>
-        <button id="btnWinkR">윙크R [W]</button>
-        <button id="btnAngry">화남 [E]</button>
-        <button id="btnHappy">웃음 [R]</button>
-        <button id="btnCry">눈물 [T]</button>
-        <button id="btnHeart">하트 [Y]</button>
-        <button id="btnShock">멘붕 [U]</button>
-        <button id="btnSleep">졸음 [I]</button>
+        <button id="btnWinkL" data-i18n="winkL"></button>
+        <button id="btnWinkR" data-i18n="winkR"></button>
+        <button id="btnAngry" data-i18n="angry"></button>
+        <button id="btnHappy" data-i18n="happy"></button>
+        <button id="btnCry" data-i18n="cry"></button>
+        <button id="btnHeart" data-i18n="heart"></button>
+        <button id="btnShock" data-i18n="shock"></button>
+        <button id="btnSleep" data-i18n="sleep"></button>
       </div>
     </div>
 
     <div class="slider-row">
-      <div class="slider-head"><span>바람 세기</span><span id="windVal">35%</span></div>
+      <div class="slider-head"><span data-i18n="wind"></span><span id="windVal">35%</span></div>
       <input id="windSlider" type="range" min="0" max="100" value="35" />
     </div>
-
     <div class="slider-row">
-      <div class="slider-head"><span>물리 탄성</span><span id="physicsVal">100%</span></div>
+      <div class="slider-head"><span data-i18n="physics"></span><span id="physicsVal">100%</span></div>
       <input id="physicsSlider" type="range" min="30" max="160" value="100" />
     </div>
-
     <div class="slider-row">
-      <div class="slider-head"><span>수동 고개 좌우 (Yaw)</span><span id="yawVal">0%</span></div>
+      <div class="slider-head"><span data-i18n="yaw"></span><span id="yawVal">0%</span></div>
       <input id="yawSlider" type="range" min="-100" max="100" value="0" />
+    </div>
+    <div class="slider-row">
+      <div class="slider-head"><span data-i18n="zoom"></span><span id="zoomVal">100%</span></div>
+      <input id="zoomSlider" type="range" min="50" max="200" value="100" />
+    </div>
+    <div class="grid-2">
+      <button id="btnFlip" data-i18n="flip"></button>
     </div>
 
     <div>
-      <h2>OBS 출력 / 저장</h2>
+      <h2 data-i18n="outH"></h2>
       <div class="grid-3" style="margin-bottom:6px;">
-        <button class="bg-btn active" data-bg="season">계절 배경</button>
-        <button class="bg-btn" data-bg="transparent">투명 (OBS)</button>
-        <button class="bg-btn" data-bg="chroma">크로마키</button>
+        <button class="bg-btn active" data-bg="season" data-i18n="bgSeason"></button>
+        <button class="bg-btn" data-bg="transparent" data-i18n="bgTransparent"></button>
+        <button class="bg-btn" data-bg="chroma" data-i18n="bgChroma"></button>
       </div>
-      <button id="btnCopyUrl" class="copy-btn">📋 현재 설정 OBS URL 복사</button>
-      <button id="btnObs" class="obs-btn">OBS 방송용 UI 숨기기 (H)</button>
-      <a href="./vtuber_4seasons_template.zip" download="vtuber_4seasons_template.zip" class="dl-btn">📦 원본 소스 + PSD + 리깅 ZIP 다운로드</a>
+      <button id="btnCopyUrl" class="copy-btn" data-i18n="copyUrl"></button>
+      <button id="btnObs" class="obs-btn" data-i18n="obsHide"></button>
+      <a href="./vtuber_4seasons_template.zip" download="vtuber_4seasons_template.zip" class="dl-btn" id="dlBtn" data-i18n="download"></a>
+      <button id="btnReset" class="reset-btn" data-i18n="reset"></button>
     </div>
   </div>
 
@@ -331,7 +368,7 @@
     };
 
     const LAYER_NAMES = [
-      "body", "hair_back", "face_base", "ears",
+      "body", "hair_back", "ear_L", "ear_R", "face_base", "blush_L", "blush_R", "nose",
       "hair_side_L", "hair_side_R", "hair_bangs",
       "sclera_L", "sclera_R",
       "iris_L", "iris_R",
@@ -400,7 +437,116 @@
       nextBlinkAt: performance.now() + 1800,
       tapL: 0,
       tapR: 0,
+      zoom: params.get("zoom") ? Number(params.get("zoom")) / 100 : (CFG.zoom ?? 1),
+      flip: params.get("flip") === "1" || CFG.flip === true,
+      lang: params.get("lang") || CFG.language || "",
+      micDeviceId: "",
     };
+
+    // ---- Autosave (localStorage). URL parameters always win over saved values. ----
+    const SAVE_KEY = "vtuber4seasons.settings.v1";
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}") || {}; } catch (e) { saved = {}; }
+    {
+      const num = (v) => typeof v === "number" && isFinite(v);
+      if (!params.has("season") && SEASONS[saved.season]) state.season = saved.season;
+      if (!params.has("bg") && ["season", "transparent", "chroma"].includes(saved.bgMode)) state.bgMode = saved.bgMode;
+      if (!params.has("hair") && typeof saved.hairColor === "string") state.hairColor = saved.hairColor;
+      if (!params.has("eye") && typeof saved.eyeColor === "string") state.eyeColor = saved.eyeColor;
+      if (!params.has("acc") && Array.isArray(saved.accessories)) state.accessories = new Set(saved.accessories);
+      if (!params.has("desk") && typeof saved.deskMode === "boolean") state.deskMode = saved.deskMode;
+      if (!params.has("wind") && num(saved.windStrength)) state.windStrength = saved.windStrength;
+      if (!params.has("phys") && num(saved.physicsScale)) state.physicsScale = saved.physicsScale;
+      if (!params.has("zoom") && num(saved.zoom)) state.zoom = saved.zoom;
+      if (!params.has("flip") && typeof saved.flip === "boolean") state.flip = saved.flip;
+      if (!params.has("lang") && !CFG.language && typeof saved.lang === "string") state.lang = saved.lang;
+      if (num(saved.micSensitivity)) state.micSensitivity = saved.micSensitivity;
+      if (typeof saved.micDeviceId === "string") state.micDeviceId = saved.micDeviceId;
+    }
+    const YAW_RANGE = 2;   // head turn range (2x the original +-1)
+    function snapshotSettings() {
+      return {
+        season: state.season, bgMode: state.bgMode, hairColor: state.hairColor, eyeColor: state.eyeColor,
+        accessories: [...state.accessories], deskMode: state.deskMode,
+        windStrength: state.windStrength, physicsScale: state.physicsScale,
+        zoom: state.zoom, flip: state.flip, lang: state.lang,
+        micSensitivity: state.micSensitivity, micDeviceId: state.micDeviceId,
+      };
+    }
+    let lastSaved = JSON.stringify(saved && Object.keys(saved).length ? saved : {});
+    let resetting = false;
+    setInterval(() => {
+      if (resetting) return;
+      const j = JSON.stringify(snapshotSettings());
+      if (j === lastSaved) return;
+      try { localStorage.setItem(SAVE_KEY, j); lastSaved = j; } catch (e) { /* storage unavailable: ignore */ }
+    }, 700);
+
+    // ---- i18n ----
+    const I18N = {
+      ko: {
+        title: "4계절 2D 버튜버 템플릿 (Pro)", seasonH: "계절 테마 (1~4)", spring: "🌸 봄", summer: "☀️ 여름", autumn: "🍂 가을", winter: "❄️ 겨울",
+        trackH: "트래킹 (웹캠 · 마이크)", cam: "📷 웹캠 추적 [C]", camOn: "🔴 웹캠 ON", camLoading: "⏳ 로딩중...", mic: "🎤 마이크 [M]", micOn: "🔴 마이크 ON",
+        autoTalk: "테스트 말하기", autoBlink: "자동 깜빡임", micDefault: "기본 마이크", micSens: "마이크 감도",
+        colorH: "색상 커스터마이징", hair: "머리색", eye: "눈동자색", cOrig: "원본", cPink: "핑크", cLav: "라벤더", cSky: "하늘", cBrown: "브라운", cDark: "다크",
+        cRuby: "루비", cSapphire: "사파이어", cEmerald: "에메랄드", cGold: "골드", cViolet: "바이올렛", cPick: "직접 선택",
+        accH: "소품 & 방송 연출", accCat: "🐱 고양이귀", accGlasses: "👓 안경", accHeadset: "🎧 헤드셋", accRibbon: "🎀 리본", accMic: "🎙️ 마이크", desk: "🎹 책상/손",
+        emoteH: "감정 표정 (Q~I)", winkL: "윙크L [Q]", winkR: "윙크R [W]", angry: "화남 [E]", happy: "웃음 [R]", cry: "눈물 [T]", heart: "하트 [Y]", shock: "멘붕 [U]", sleep: "졸음 [I]",
+        wind: "바람 세기", physics: "물리 탄성", yaw: "수동 고개 좌우 (Yaw)", zoom: "확대/축소", flip: "↔ 좌우 반전",
+        outH: "OBS 출력 / 저장", bgSeason: "계절 배경", bgTransparent: "투명 (OBS)", bgChroma: "크로마키",
+        copyUrl: "📋 현재 설정 OBS URL 복사", copied: "✅ 복사 완료! OBS에 붙여넣으세요", obsHide: "OBS 방송용 UI 숨기기 (H)", download: "📦 원본 소스 + PSD + 리깅 ZIP 다운로드", reset: "설정 초기화",
+        hint: "마우스/웹캠 2.5D 고개 회전 · 단축키: 1~4 계절 · Q~I 표정 · M 마이크 · C 웹캠 · H OBS",
+        fileHelp: "파일(file://)로 열린 상태라 URL 복사를 할 수 없습니다.\nOBS 브라우저 소스(로컬 파일)에서는 소스 우클릭 → '상호작용'에서 설정하면 자동 저장되며, config.js를 수정해도 됩니다.\n주소로 설정을 넘기려면 http(s) 서버/웹페이지에서 여세요.",
+        copyFail: "클립보드 복사에 실패했습니다. 아래 주소를 직접 복사하세요:\n", micFail: "마이크를 시작하지 못했습니다 (권한/장치 확인): ", camFail: "웹캠 추적을 시작하지 못했습니다 (권한/네트워크 확인): ",
+        resetDone: "저장된 설정을 지웠습니다. 다시 불러옵니다."
+      },
+      en: {
+        title: "4-Season 2D VTuber Template (Pro)", seasonH: "Season (1-4)", spring: "🌸 Spring", summer: "☀️ Summer", autumn: "🍂 Autumn", winter: "❄️ Winter",
+        trackH: "Tracking (Webcam · Mic)", cam: "📷 Webcam tracking [C]", camOn: "🔴 Webcam ON", camLoading: "⏳ Loading...", mic: "🎤 Microphone [M]", micOn: "🔴 Mic ON",
+        autoTalk: "Test talk", autoBlink: "Auto blink", micDefault: "Default microphone", micSens: "Mic sensitivity",
+        colorH: "Colors", hair: "Hair", eye: "Eyes", cOrig: "Original", cPink: "Pink", cLav: "Lavender", cSky: "Sky", cBrown: "Brown", cDark: "Dark",
+        cRuby: "Ruby", cSapphire: "Sapphire", cEmerald: "Emerald", cGold: "Gold", cViolet: "Violet", cPick: "Custom",
+        accH: "Props & Stream", accCat: "🐱 Cat ears", accGlasses: "👓 Glasses", accHeadset: "🎧 Headset", accRibbon: "🎀 Ribbon", accMic: "🎙️ Mic", desk: "🎹 Desk/Hands",
+        emoteH: "Expressions (Q-I)", winkL: "Wink L [Q]", winkR: "Wink R [W]", angry: "Angry [E]", happy: "Happy [R]", cry: "Cry [T]", heart: "Heart [Y]", shock: "Shock [U]", sleep: "Sleepy [I]",
+        wind: "Wind", physics: "Hair physics", yaw: "Manual head turn (Yaw)", zoom: "Zoom", flip: "↔ Mirror",
+        outH: "OBS output / Save", bgSeason: "Season BG", bgTransparent: "Transparent", bgChroma: "Chroma key",
+        copyUrl: "📋 Copy OBS URL with current settings", copied: "✅ Copied! Paste it into OBS", obsHide: "Hide UI for OBS (H)", download: "📦 Download source + PSD + rig ZIP", reset: "Reset settings",
+        hint: "Mouse/webcam 2.5D head turn · Keys: 1-4 season · Q-I expressions · M mic · C webcam · H OBS",
+        fileHelp: "This page is opened as a local file (file://), so a URL cannot be copied.\nIn an OBS Browser Source (Local file): right-click the source → Interact to change settings (they autosave), or edit config.js.\nTo pass settings by URL, open this page from an http(s) host.",
+        copyFail: "Clipboard copy failed. Copy this URL manually:\n", micFail: "Could not start the microphone (check permission/device): ", camFail: "Could not start webcam tracking (check permission/network): ",
+        resetDone: "Saved settings cleared. Reloading."
+      },
+      ja: {
+        title: "4シーズン2D VTuberテンプレート (Pro)", seasonH: "季節テーマ (1〜4)", spring: "🌸 春", summer: "☀️ 夏", autumn: "🍂 秋", winter: "❄️ 冬",
+        trackH: "トラッキング (Webカメラ・マイク)", cam: "📷 Webカメラ追跡 [C]", camOn: "🔴 カメラ ON", camLoading: "⏳ 読み込み中...", mic: "🎤 マイク [M]", micOn: "🔴 マイク ON",
+        autoTalk: "テスト発話", autoBlink: "自動まばたき", micDefault: "既定のマイク", micSens: "マイク感度",
+        colorH: "カラー", hair: "髪色", eye: "瞳の色", cOrig: "オリジナル", cPink: "ピンク", cLav: "ラベンダー", cSky: "スカイ", cBrown: "ブラウン", cDark: "ダーク",
+        cRuby: "ルビー", cSapphire: "サファイア", cEmerald: "エメラルド", cGold: "ゴールド", cViolet: "バイオレット", cPick: "カスタム",
+        accH: "小物・配信演出", accCat: "🐱 猫耳", accGlasses: "👓 メガネ", accHeadset: "🎧 ヘッドセット", accRibbon: "🎀 リボン", accMic: "🎙️ マイク", desk: "🎹 机/手",
+        emoteH: "表情 (Q〜I)", winkL: "ウィンクL [Q]", winkR: "ウィンクR [W]", angry: "怒り [E]", happy: "笑顔 [R]", cry: "涙 [T]", heart: "ハート [Y]", shock: "ショック [U]", sleep: "眠い [I]",
+        wind: "風の強さ", physics: "髪の揺れ", yaw: "手動 首の左右 (Yaw)", zoom: "拡大/縮小", flip: "↔ 左右反転",
+        outH: "OBS出力 / 保存", bgSeason: "季節背景", bgTransparent: "透過 (OBS)", bgChroma: "クロマキー",
+        copyUrl: "📋 現在の設定のOBS URLをコピー", copied: "✅ コピーしました！OBSに貼り付けてください", obsHide: "OBS用にUIを隠す (H)", download: "📦 素材 + PSD + リグ ZIP をダウンロード", reset: "設定をリセット",
+        hint: "マウス/Webカメラで2.5D首振り · キー: 1〜4 季節 · Q〜I 表情 · M マイク · C カメラ · H OBS",
+        fileHelp: "ローカルファイル(file://)で開いているためURLをコピーできません。\nOBSブラウザソース(ローカルファイル)ではソースを右クリック→「操作」で設定すると自動保存されます。config.js の編集でも設定できます。\nURLで設定を渡すにはhttp(s)のページとして開いてください。",
+        copyFail: "クリップボードへのコピーに失敗しました。次のURLを手動でコピーしてください:\n", micFail: "マイクを開始できませんでした (権限/デバイスを確認): ", camFail: "カメラ追跡を開始できませんでした (権限/ネットワークを確認): ",
+        resetDone: "保存した設定を削除しました。再読み込みします。"
+      }
+    };
+    function detectLang() {
+      const c = (state.lang || navigator.language || "en").toLowerCase();
+      return c.startsWith("ko") ? "ko" : c.startsWith("ja") ? "ja" : "en";
+    }
+    state.lang = detectLang();
+    const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
+
+    function toast(msg, kind = "ok", ms = 3200) {
+      const box = document.getElementById("toastBox");
+      const el = document.createElement("div");
+      el.className = "toast " + kind; el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.transition = "opacity .3s"; el.style.opacity = "0"; setTimeout(() => el.remove(), 320); }, ms);
+    }
 
     if (params.get("obs") === "1" || CFG.startInObsMode) document.body.classList.add("obs-mode");
 
@@ -508,6 +654,7 @@
         updateActive("");
         refreshTints();
       };
+      if (/^#[0-9a-f]{6}$/i.test(state[stateKey])) picker.value = state[stateKey];
       updateActive(state[stateKey]);
     }
     bindColorGroup("hairSwatches", "hairPicker", "hairColor");
@@ -548,21 +695,42 @@
     bindToggle("btnShock", "shock");
     bindToggle("btnSleep", "sleep");
 
-    // Mic Lip-Sync
+    // Mic Lip-Sync (device picker + level gauge)
     let audioCtx = null, analyser = null, micStream = null, micData = null;
-    async function toggleMic() {
-      const btn = document.getElementById("btnMic");
-      if (state.micActive) {
-        state.micActive = false;
-        btn.classList.remove("live-on");
-        btn.textContent = "🎤 마이크 [M]";
-        if (micStream) micStream.getTracks().forEach(t => t.stop());
-        micStream = null;
-        return;
-      }
+    const micSel = document.getElementById("micDevice");
+    const micMeter = document.getElementById("micMeter");
+    const micThr = document.getElementById("micThr");
+    function updateLiveLabels() {
+      document.getElementById("btnMic").textContent = state.micActive ? t("micOn") : t("mic");
+      const cb = document.getElementById("btnCam");
+      if (!cb.dataset.loading) cb.textContent = state.camActive ? t("camOn") : t("cam");
+    }
+    async function refreshMicDevices() {
       try {
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+        micSel.innerHTML = "";
+        micSel.add(new Option(t("micDefault"), ""));
+        devs.forEach((d, i) => { if (d.deviceId && d.deviceId !== "default") micSel.add(new Option(d.label || ("Mic " + (i + 1)), d.deviceId)); });
+        micSel.value = state.micDeviceId || "";
+        if (micSel.value !== (state.micDeviceId || "")) micSel.value = "";
+      } catch (e) { micSel.innerHTML = ""; micSel.add(new Option(t("micDefault"), "")); }
+    }
+    function stopMic() {
+      state.micActive = false;
+      if (micStream) micStream.getTracks().forEach(tr => tr.stop());
+      micStream = null;
+      if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+      analyser = null; micData = null;
+      document.getElementById("btnMic").classList.remove("live-on");
+      updateLiveLabels();
+    }
+    async function startMic() {
+      try {
+        const constraints = state.micDeviceId
+          ? { audio: { deviceId: { exact: state.micDeviceId } } } : { audio: true };
+        micStream = await navigator.mediaDevices.getUserMedia(constraints);
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") await audioCtx.resume();
         const src = audioCtx.createMediaStreamSource(micStream);
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 256;
@@ -571,13 +739,33 @@
         state.micActive = true;
         state.autoTalk = false;
         document.getElementById("btnAutoTalk").classList.remove("active");
-        btn.classList.add("live-on");
-        btn.textContent = "🔴 마이크 ON";
+        document.getElementById("btnMic").classList.add("live-on");
+        updateLiveLabels();
+        refreshMicDevices();   // labels become available after permission
       } catch (err) {
-        alert("마이크 권한이 필요합니다: " + err.message);
+        stopMic();
+        toast(t("micFail") + (err && err.message ? err.message : err), "err", 6000);
       }
     }
+    async function toggleMic() {
+      if (state.micActive) { stopMic(); return; }
+      await startMic();
+    }
     document.getElementById("btnMic").onclick = toggleMic;
+    micSel.onchange = async () => {
+      state.micDeviceId = micSel.value;
+      if (state.micActive) { stopMic(); await startMic(); }
+    };
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange", refreshMicDevices);
+    refreshMicDevices();
+    const micSensSlider = document.getElementById("micSensSlider");
+    micSensSlider.value = Math.round(state.micSensitivity * 100);
+    document.getElementById("micSensVal").textContent = micSensSlider.value + "%";
+    micSensSlider.oninput = (e) => {
+      state.micSensitivity = Number(e.target.value) / 100;
+      document.getElementById("micSensVal").textContent = e.target.value + "%";
+    };
+    micThr.style.left = Math.min(100, state.micThreshold * 5 * 100) + "%";
 
     // Webcam Face Tracking (MediaPipe FaceLandmarker via CDN)
     let faceLandmarker = null;
@@ -590,12 +778,13 @@
       if (state.camActive) {
         state.camActive = false;
         btn.classList.remove("live-on");
-        btn.textContent = "📷 웹캠 추적 [C]";
-        if (camStream) camStream.getTracks().forEach(t => t.stop());
+        if (camStream) camStream.getTracks().forEach(tr => tr.stop());
         camStream = null;
+        updateLiveLabels();
         return;
       }
-      btn.textContent = "⏳ 로딩중...";
+      btn.dataset.loading = "1";
+      btn.textContent = t("camLoading");
       try {
         if (!faceLandmarker) {
           const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
@@ -616,10 +805,12 @@
         await camVideo.play();
         state.camActive = true;
         btn.classList.add("live-on");
-        btn.textContent = "🔴 웹캠 ON";
+        delete btn.dataset.loading;
+        updateLiveLabels();
       } catch (err) {
-        btn.textContent = "📷 웹캠 추적 [C]";
-        alert("웹캠 추적 시작 실패 (권한 또는 네트워크 확인): " + err.message);
+        delete btn.dataset.loading;
+        updateLiveLabels();
+        toast(t("camFail") + (err && err.message ? err.message : err), "err", 6000);
       }
     }
     document.getElementById("btnCam").onclick = toggleCam;
@@ -633,11 +824,11 @@
         const yaw = Math.atan2(m[2], m[10]);
         const pitch = Math.asin(-m[6]);
         const roll = Math.atan2(m[4], m[5]);
-        state.targetYaw = Math.max(-1, Math.min(1, yaw * 2.2));
-        state.targetPitch = Math.max(-1, Math.min(1, pitch * 2.2));
+        state.targetYaw = Math.max(-YAW_RANGE, Math.min(YAW_RANGE, yaw * 4.4));
+        state.targetPitch = Math.max(-YAW_RANGE, Math.min(YAW_RANGE, pitch * 3.6));
         state.targetRoll = Math.max(-18, Math.min(18, (roll * 180) / Math.PI));
-        state.gazeX = state.targetYaw * 0.7;
-        state.gazeY = state.targetPitch * 0.7;
+        state.gazeX = Math.max(-1, Math.min(1, state.targetYaw * 0.5));
+        state.gazeY = Math.max(-1, Math.min(1, state.targetPitch * 0.5));
       }
       if (res.faceBlendshapes && res.faceBlendshapes[0]) {
         const cats = {};
@@ -654,10 +845,11 @@
     function toggleObsMode() { document.body.classList.toggle("obs-mode"); }
     document.getElementById("btnObs").onclick = toggleObsMode;
 
-    // Copy OBS URL with all active customization parameters
+    // Copy OBS URL with all active customization parameters (http/https only: file:// URLs are useless in OBS)
     document.getElementById("btnCopyUrl").onclick = async () => {
+      if (location.protocol === "file:") { toast(t("fileHelp"), "warn", 11000); return; }
       const u = new URL(window.location.href);
-      u.search = "";
+      u.search = ""; u.hash = "";
       u.searchParams.set("obs", "1");
       u.searchParams.set("season", state.season);
       u.searchParams.set("bg", state.bgMode);
@@ -667,18 +859,25 @@
       if (state.deskMode) u.searchParams.set("desk", "1");
       u.searchParams.set("wind", Math.round(state.windStrength * 100));
       u.searchParams.set("phys", Math.round(state.physicsScale * 100));
-      try {
-        await navigator.clipboard.writeText(u.toString());
-        const b = document.getElementById("btnCopyUrl");
-        b.textContent = "✅ 복사 완료! OBS에 붙여넣으세요";
-        setTimeout(() => { b.textContent = "📋 현재 설정 OBS URL 복사"; }, 2200);
-      } catch {
-        prompt("아래 주소를 복사하세요:", u.toString());
+      u.searchParams.set("zoom", Math.round(state.zoom * 100));
+      if (state.flip) u.searchParams.set("flip", "1");
+      u.searchParams.set("lang", state.lang);
+      const text = u.toString();
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          ok = document.execCommand("copy"); ta.remove();
+        } catch (e2) { ok = false; }
       }
+      if (ok) toast(t("copied"), "ok");
+      else toast(t("copyFail") + text, "warn", 12000);
     };
 
     window.addEventListener("keydown", (e) => {
-      if (e.target.tagName === "INPUT") return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
       state.tapL = 1;
       const k = e.key.toLowerCase();
       if (k === "1") setSeason("spring");
@@ -716,9 +915,43 @@
 
     const yawSlider = document.getElementById("yawSlider");
     yawSlider.oninput = (e) => {
-      state.manualYaw = Number(e.target.value) / 100;
+      state.manualYaw = Number(e.target.value) / 100 * YAW_RANGE;
       document.getElementById("yawVal").textContent = e.target.value + "%";
     };
+
+    function applyView() {
+      canvas.style.transform = `scaleX(${state.flip ? -1 : 1}) scale(${state.zoom})`;
+      document.getElementById("btnFlip").classList.toggle("active", state.flip);
+      const zs = document.getElementById("zoomSlider");
+      zs.value = Math.round(state.zoom * 100);
+      document.getElementById("zoomVal").textContent = zs.value + "%";
+    }
+    document.getElementById("zoomSlider").oninput = (e) => { state.zoom = Number(e.target.value) / 100; applyView(); };
+    document.getElementById("btnFlip").onclick = () => { state.flip = !state.flip; applyView(); };
+    applyView();
+
+    function setLang(l) {
+      state.lang = I18N[l] ? l : "en";
+      document.documentElement.lang = state.lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
+      document.getElementById("hintText").textContent = t("hint");
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === state.lang));
+      document.title = t("title");
+      updateLiveLabels();
+      refreshMicDevices();
+    }
+    document.querySelectorAll(".lang-btn").forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
+    setLang(state.lang);
+
+    document.getElementById("btnReset").onclick = () => {
+      resetting = true;
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      toast(t("resetDone"), "ok", 1200);
+      setTimeout(() => location.reload(), 900);
+    };
+    // The ZIP link only works on the hosted page; hide it in the packaged (local file) copy so there is no dead link.
+    if (location.protocol === "file:") { const dl = document.getElementById("dlBtn"); if (dl) dl.remove(); }
 
     canvas.addEventListener("mousedown", () => { state.tapR = 1; });
     canvas.addEventListener("mousemove", (e) => {
@@ -726,12 +959,13 @@
       const rect = canvas.getBoundingClientRect();
       const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
       const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
-      state.targetYaw = nx;
-      state.targetPitch = ny;
-      state.targetRoll = nx * 7;
+      state.targetYaw = nx * YAW_RANGE;
+      state.targetPitch = ny * YAW_RANGE;
+      state.targetRoll = nx * 11;
       state.gazeX = nx;
       state.gazeY = ny;
     });
+
     canvas.addEventListener("mouseleave", () => {
       if (state.camActive) return;
       state.targetYaw = 0; state.targetPitch = 0; state.targetRoll = 0;
@@ -742,7 +976,7 @@
       if (!img) return;
       const totalH = yEnd - yStart;
       const stripH = totalH / strips;
-      const clampedX = Math.max(-38, Math.min(38, tipSwayX));
+      const clampedX = Math.max(-60, Math.min(60, tipSwayX));
       for (let i = 0; i < strips; i++) {
         const t = i / (strips - 1);
         const bend = Math.pow(t, 1.75);
@@ -1022,12 +1256,14 @@
       state.tapR *= Math.exp(-16 * dt);
 
       let voiceTarget = 0;
+      if (!state.micActive) micMeter.style.width = "0%";
       if (state.micActive && analyser && micData) {
         analyser.getByteTimeDomainData(micData);
         let sum = 0;
         for (let i = 0; i < micData.length; i++) { const v = (micData[i] - 128) / 128; sum += v * v; }
         const rms = Math.sqrt(sum / micData.length);
         voiceTarget = Math.min(1, Math.max(0, (rms - state.micThreshold) * state.micSensitivity * 4.5));
+        micMeter.style.width = Math.min(100, rms * 5 * 100) + "%";
         state.mouthOpen += (voiceTarget - state.mouthOpen) * Math.min(1, dt * 24);
         state.vowelPhase = now * 0.016;
       } else if (state.autoTalk) {
@@ -1044,9 +1280,9 @@
         state.nextSaccadeAt = now + 700 + Math.random() * 1800;
       }
 
-      const targetYaw = Math.max(-1, Math.min(1, state.targetYaw + state.manualYaw));
+      const targetYaw = Math.max(-YAW_RANGE, Math.min(YAW_RANGE, state.targetYaw + state.manualYaw));
       const yaw = springs.yaw.step(targetYaw, dt);
-      const pitch = springs.pitch.step(state.targetPitch, dt);
+      const pitch = springs.pitch.step(Math.max(-YAW_RANGE, Math.min(YAW_RANGE, state.targetPitch)), dt);
       const roll = springs.roll.step(state.targetRoll + state.manualYaw * 6, dt);
 
       const seasonCfg = SEASONS[state.season];
@@ -1060,7 +1296,7 @@
       const sideRX = springs.hairSideRX.step(hairTargetX * 0.92 + windGust * 8, dt);
       const sideRY = springs.hairSideRY.step(hairTargetY, dt);
       const backX = springs.hairBackX.step(hairTargetX * 0.8, dt);
-      const bangsX = springs.bangsX.step((-yaw * 10 + windGust * 14) * pScale, dt);
+      const bangsX = springs.bangsX.step((-yaw * 12 + windGust * 14) * pScale, dt);
       const accSway = springs.accessory.step((-yaw * 14 + windGust * 16) * pScale, dt);
       const scarfSway = springs.scarf.step((-yaw * 18 + windGust * 26) * pScale, dt);
 
@@ -1112,21 +1348,32 @@
       ctx.translate(-512, -615);
 
       // Back hair (anchored to skull, subtle opposite shift so no gap ever opens)
-      drawCurvedHair(getImg("hair_back"), 130, 675, yaw * 6, pitch * 4, backX - yaw * 6, sideLY * 0.45 - pitch * 4, 64);
+      drawCurvedHair(getImg("hair_back"), 130, 675, yaw * 12, pitch * 8, (sideLX + sideRX) / 2, sideLY, 64);
 
-      // Face base (subtle perspective scale, stays welded inside hair_back)
+      // Face plane. Overlays (accessories/emotes) use the full parallax shift; facial features live inside the
+      // face transform so they foreshorten with the skull and never slide off the cheek at large turn angles.
+      const px = yaw * 22;
+      const py = pitch * 14;
+      // Skin moves rigidly with the hair roots (same translation, no scaling) so the hair/skin seam never opens.
+      ctx.save();
+      ctx.translate(yaw * 12, pitch * 8);
+      if (rawImages.face_base) ctx.drawImage(rawImages.face_base, 0, jawDrop * 0.25);
+      ctx.restore();
       ctx.save();
       const faceScaleX = 1 - Math.abs(yaw) * 0.055;
       const faceScaleY = 1 - Math.abs(pitch) * 0.04;
       ctx.translate(512 + yaw * 12, 450 + pitch * 8);
       ctx.scale(faceScaleX, faceScaleY);
       ctx.translate(-512, -450);
-      if (rawImages.face_base) ctx.drawImage(rawImages.face_base, 0, jawDrop * 0.25);
-      ctx.restore();
+      {
+      const px = yaw * 8, py = pitch * 6;
+      // cheeks follow the skin, the nose sits closer to the viewer so it travels a bit more (correct depth order)
+      for (const side of ["L", "R"]) {
+        const bl = rawImages[`blush_${side}`];
+        if (bl) ctx.drawImage(bl, px * 0.9, py * 0.9);
+      }
+      if (rawImages.nose) ctx.drawImage(rawImages.nose, px * 1.3, py * 1.15);
 
-      // Front facial plane (stays safely inside face oval at all angles)
-      const px = yaw * 22;
-      const py = pitch * 14;
       const irisX = (state.gazeX + state.saccadeX) * 10;
       const irisY = (state.gazeY + state.saccadeY) * 7;
 
@@ -1176,16 +1423,33 @@
       } else {
         drawVowelMouth(512 + px, 581 + py, state.mouthOpen, state.vowelPhase);
       }
+      }
+      ctx.restore();
 
       // Side hair (roots locked to skull at yaw*8, tips sway smoothly)
-      drawCurvedHair(getImg("hair_side_L"), 260, 675, yaw * 8, pitch * 6, sideLX, sideLY, 72);
-      drawCurvedHair(getImg("hair_side_R"), 260, 675, yaw * 8, pitch * 6, sideRX, sideRY, 72);
+      drawCurvedHair(getImg("hair_side_L"), 260, 675, yaw * 12, pitch * 8, sideLX, sideLY, 72);
+      drawCurvedHair(getImg("hair_side_R"), 260, 675, yaw * 12, pitch * 8, sideRX, sideRY, 72);
 
       // Ears anchored to head (never sway with wind!)
-      if (rawImages.ears) ctx.drawImage(rawImages.ears, yaw * 6, pitch * 7);
+      for (const side of ["L", "R"]) {
+        const img = rawImages[`ear_${side}`];
+        if (!img) continue;
+        const dir = side === "L" ? -1 : 1;
+        const far = Math.max(0, -dir * yaw);     // ear on the side turning away
+        const near = Math.max(0, dir * yaw);     // ear on the side turning toward the viewer
+        const alpha = Math.max(0, 1 - far * 1.1);
+        if (alpha < 0.02) continue;
+        const ex = side === "L" ? 314 : 710;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(yaw * 10 - dir * far * 26 + dir * near * 4, pitch * 7);
+        ctx.translate(ex, 457); ctx.scale(1 - far * 0.35 + near * 0.12, 1); ctx.translate(-ex, -457);
+        ctx.drawImage(img, 0, 0);
+        ctx.restore();
+      }
 
       // Front bangs (roots locked to forehead at yaw*14, tips sway gently)
-      drawCurvedHair(getImg("hair_bangs"), 218, 378, yaw * 14, pitch * 10, bangsX, 0, 48);
+      drawCurvedHair(getImg("hair_bangs"), 218, 378, yaw * 12, pitch * 8, bangsX, 0, 48);
 
       drawAccessories(px, py, accSway, yaw);
       drawEmoteEffects(px, py, now);
