@@ -1303,14 +1303,18 @@
       const windGust = (seasonCfg.windBias + Math.sin(now * 0.0017) * 0.45 + Math.sin(now * 0.0041) * 0.2) * state.windStrength;
       const pScale = state.physicsScale;
 
-      const hairTargetX = (-yaw * 14 + windGust * 26) * pScale;
+      // Hair LAGS behind a moving head and then settles: it is driven by how fast the head turns, never by where it is.
+      // (A target tied to the angle itself held the tips back for good, so the hair looked nailed in place.)
+      const yawVel = Math.max(-8, Math.min(8, (yaw - (state._prevYaw ?? yaw)) / Math.max(dt, 0.001))); state._prevYaw = yaw;
+      state._yawLag = (state._yawLag || 0) * 0.8 + yawVel * 0.2;
+      const hairTargetX = (-state._yawLag * 4 + windGust * 26) * pScale;
       const hairTargetY = (Math.abs(pitch) * 8 + Math.sin(now * 0.0022) * 3 - voiceBounceY * 0.6) * pScale;
       const sideLX = springs.hairSideLX.step(hairTargetX, dt);
       const sideLY = springs.hairSideLY.step(hairTargetY, dt);
       const sideRX = springs.hairSideRX.step(hairTargetX * 0.8 + windGust * 12 + Math.sin(now * 0.0031) * 2.5 * pScale, dt);
       const sideRY = springs.hairSideRY.step(hairTargetY, dt);
       const backX = springs.hairBackX.step(hairTargetX * 0.8, dt);
-      const bangsX = springs.bangsX.step((-yaw * 6 + windGust * 14) * pScale, dt);
+      const bangsX = springs.bangsX.step((-state._yawLag * 1.6 + windGust * 14) * pScale, dt);
       const accSway = springs.accessory.step((-yaw * 14 + windGust * 16) * pScale, dt);
       const scarfSway = springs.scarf.step((-yaw * 18 + windGust * 26) * pScale, dt);
 
@@ -1347,10 +1351,11 @@
       // front hair rides the plate from the eyes down and eases toward the back hair at the crown. Neck: 0.
       const T = Math.max(-1, Math.min(1, yaw / YAW_RANGE)), aT = Math.abs(T);
       const HH = (M.mouthY - M.eyeY) * 1.46, chinY = M.eyeY + HH, cheekY = M.eyeY + HH / 2;
-      const sPlate = 0.12 * HH * T, sBack = (M.backShare || 0.3) * sPlate, sChin = 0.10 * HH * T;
-      const sEyeL = HH * T * (T > 0 ? 0.33 : 0.21), sEyeR = HH * T * (T > 0 ? 0.21 : 0.33);
+      const sPlate = 0.12 * HH * T * (M.turn || 1), sBack = (M.backShare || 0.3) * sPlate, sChin = 0.10 * HH * T;
+      const lead = sPlate - 0.12 * HH * T;                 // a bigger head slide carries the features with it; their own lead stays
+      const sEyeL = lead + HH * T * (T > 0 ? 0.33 : 0.21), sEyeR = lead + HH * T * (T > 0 ? 0.21 : 0.33);
       const wEyeL = T > 0 ? 1 + 0.1 * aT : 1 - 0.2 * aT, wEyeR = T > 0 ? 1 - 0.2 * aT : 1 + 0.1 * aT;
-      const sNose = 0.36 * HH * T, sMouth = 0.27 * HH * T;
+      const sNose = lead + 0.36 * HH * T, sMouth = lead + 0.27 * HH * T;
       const eyeTopRow = M.eyeTop || M.eyeY - 36;
       const smooth = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
       const plateShift = (y) => sPlate + sChin * smooth((y - cheekY) / (chinY - cheekY));
@@ -1374,7 +1379,7 @@
 
       // 2. Body / seasonal outfit: the torso follows the head only a little; the neck stays and the chin slides over it
       ctx.save();
-      ctx.translate(T * 0.03 * HH, breath * 0.65 + pitch * 2 + voiceBounceY * 0.35);
+      ctx.translate(T * 0.03 * HH + lead * 0.35, breath * 0.65 + pitch * 2 + voiceBounceY * 0.35);
       const outfitImg = rawImages[`outfit_${state.season}`] || rawImages.body;
       if (outfitImg) ctx.drawImage(outfitImg, 0, 0);
       ctx.save();
