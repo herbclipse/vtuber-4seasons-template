@@ -331,7 +331,7 @@
     };
 
     const LAYER_NAMES = [
-      "body", "hair_back", "face_base",
+      "body", "hair_back", "face_base", "ears",
       "hair_side_L", "hair_side_R", "hair_bangs",
       "sclera_L", "sclera_R",
       "iris_L", "iris_R",
@@ -1178,6 +1178,9 @@
       // Side hair (asymmetric 2.5D depth shift)
       drawCurvedHair(getImg("hair_side_L"), 260, 675, sideLX + yaw * 14, sideLY + pitch * 10, 18);
       drawCurvedHair(getImg("hair_side_R"), 260, 675, sideRX + yaw * 14, sideRY + pitch * 10, 18);
+
+      // Ears anchored to head (never sway with wind!)
+      if (rawImages.ears) ctx.drawImage(rawImages.ears, yaw * 10, pitch * 10);
 
       // Front bangs (closest Z plane)
       drawCurvedHair(getImg("hair_bangs"), 218, 378, bangsX + yaw * 42, pitch * 20, 14);
