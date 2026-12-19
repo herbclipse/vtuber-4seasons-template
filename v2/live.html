@@ -1498,8 +1498,10 @@
         const xs = [0, outL]; for (let x = outL + 6; x < inL; x += 6) xs.push(x);
         xs.push(inL, inR); for (let x = inR + 6; x < outR; x += 6) xs.push(x);
         xs.push(outR, 1024);
+        // where the jaw leads the plate, the hair beside it goes with the jaw (the head moves, so its hair moves)
+        const chinFollow = (y) => M.hairChin ? sChin * smooth((y - cheekY) / (chinY - cheekY)) : 0;
         const band = (y0, y1) => {
-          const A = hairShift((y0 + y1) / 2) - sBack;
+          const A = hairShift((y0 + y1) / 2) - sBack + chinFollow((y0 + y1) / 2);
           let d0 = Math.round(xs[0] + sBack + A * wx(xs[0]));
           for (let i = 1; i < xs.length; i++) {
             const d1 = Math.round(xs[i] + sBack + A * wx(xs[i]));
@@ -1510,7 +1512,8 @@
         const top = 96, mid = Math.round(eyeTopRow);
         band(0, top);
         for (let y = top; y < mid; y += 8) band(y, Math.min(mid, y + 8));
-        band(mid, 1024);
+        if (M.hairChin) { for (let y = mid; y < Math.ceil(chinY); y += 8) band(y, Math.min(Math.ceil(chinY), y + 8)); band(Math.ceil(chinY), 1024); }
+        else band(mid, 1024);
       }
 
       ctx.save(); headXf();

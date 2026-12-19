@@ -22,6 +22,7 @@ window.VTUBER_STYLES = {
    319,
    699
   ],
-  "backShare": 0.8
+  "backShare": 0.8,
+  "hairChin": 1
  }
 };
