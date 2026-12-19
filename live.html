@@ -315,12 +315,12 @@
     <div>
       <h2 data-i18n="accH"></h2>
       <div class="grid-3">
-        <button class="acc-btn" data-acc="cat"><span data-i18n="accCat"></span><span class="beta">β</span></button>
-        <button class="acc-btn" data-acc="glasses"><span data-i18n="accGlasses"></span><span class="beta">β</span></button>
-        <button class="acc-btn" data-acc="headset"><span data-i18n="accHeadset"></span><span class="beta">β</span></button>
-        <button class="acc-btn" data-acc="ribbon"><span data-i18n="accRibbon"></span><span class="beta">β</span></button>
-        <button class="acc-btn" data-acc="mic"><span data-i18n="accMic"></span><span class="beta">β</span></button>
-        <button id="btnDesk"><span data-i18n="desk"></span><span class="beta">β</span></button>
+        <button class="acc-btn" data-acc="cat"><span data-i18n="accCat"></span></button>
+        <button class="acc-btn" data-acc="glasses"><span data-i18n="accGlasses"></span></button>
+        <button class="acc-btn" data-acc="headset"><span data-i18n="accHeadset"></span></button>
+        <button class="acc-btn" data-acc="ribbon"><span data-i18n="accRibbon"></span></button>
+        <button class="acc-btn" data-acc="mic"><span data-i18n="accMic"></span></button>
+        <button id="btnDesk"><span data-i18n="desk"></span></button>
       </div>
     </div>
 
@@ -394,6 +394,11 @@
       "mouth_closed",
       "outfit_spring", "outfit_summer", "outfit_autumn", "outfit_winter"
     ];
+    const EXPR_NAMES = ["closed", "happy", "angry", "cry", "shock", "heart"];
+    EXPR_NAMES.forEach(e => LAYER_NAMES.push(`expr_${e}`, `expr_${e}_mouth`));
+    const PROP_NAMES = ["glasses", "cat", "ribbon", "headset", "mic", "desk"];
+    const propImages = {};
+    PROP_NAMES.forEach(n => { const im = new Image(); im.onload = () => { propImages[n] = im; }; im.src = `./layers/props/${n}.png`; });
     const OPTIONAL_LAYERS = { base: ["body", "blush_L", "blush_R"] };   // other styles have the blush painted on the skin
     const styleImages = {};          // style -> { layerName: Image }
     let rawImages = {};              // layers of the style currently shown
@@ -577,9 +582,9 @@
     if (params.get("obs") === "1" || CFG.startInObsMode) document.body.classList.add("obs-mode");
 
     const springs = {
-      yaw: new Spring(120, 14),
-      pitch: new Spring(120, 14),
-      roll: new Spring(130, 13),
+      yaw: new Spring(260, 22),
+      pitch: new Spring(260, 22),
+      roll: new Spring(260, 22),
       hairSideLX: new Spring(85, 7.5),
       hairSideLY: new Spring(110, 9),
       hairSideRX: new Spring(85, 7.5),
@@ -840,7 +845,7 @@
     // Head pose from the 4x4 facial transformation matrix (column-major). Returned as the avatar should move when it
     // mirrors the user: yaw > 0 = toward screen right, pitch > 0 = looking down, roll in degrees.
     function headPoseFromMatrix(m) {
-      return { yaw: Math.atan2(m[2], m[10]), pitch: Math.asin(clamp(m[6] * PITCH_SIGN, -1, 1)), roll: (Math.atan2(m[4], m[5]) * 180) / Math.PI };
+      return { yaw: Math.atan2(m[2], m[10]), pitch: Math.asin(clamp(m[6] * PITCH_SIGN, -1, 1)), roll: -(Math.atan2(m[4], m[5]) * 180) / Math.PI };   // mirrored, like yaw
     }
     const PITCH_SIGN = 1;
     // ===== PURE-HELPERS-END =====
@@ -1145,105 +1150,10 @@
       ctx.restore();
     }
 
-    function drawAccessories(px, py, accSway, yaw) {
-      ctx.save();
-      ctx.lineWidth = 4.5;
-      ctx.strokeStyle = "#1e1b1c";
-      ctx.lineJoin = "round";
-
-      // Cat ears (bounce with head!)
-      if (state.accessories.has("cat")) {
-        for (const side of [-1, 1]) {
-          ctx.save();
-          ctx.translate(512 + side * 125 + yaw * 14 + accSway * 0.2, 178 + py * 0.4);
-          ctx.rotate(side * 0.28 + accSway * 0.008);
-          ctx.fillStyle = state.hairColor === "original" ? "#ffffff" : state.hairColor;
-          ctx.beginPath(); ctx.moveTo(-42, 30); ctx.lineTo(0, -56); ctx.lineTo(42, 30); ctx.closePath();
-          ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#ffb5c8";
-          ctx.beginPath(); ctx.moveTo(-22, 22); ctx.lineTo(0, -28); ctx.lineTo(22, 22); ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-      }
-
-      // Gaming headset
-      if (state.accessories.has("headset")) {
-        ctx.save();
-        ctx.strokeStyle = "#2b2f3a";
-        ctx.lineWidth = 12;
-        ctx.beginPath();
-        ctx.arc(512 + yaw * 12, 380 + py * 0.4, 196, Math.PI * 1.12, Math.PI * 1.88);
-        ctx.stroke();
-        ctx.fillStyle = "#4f7cff";
-        ctx.strokeStyle = "#181a20";
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.roundRect(306 + yaw * 8, 405 + py * 0.4, 28, 86, 12); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(690 + yaw * 8, 405 + py * 0.4, 28, 86, 12); ctx.fill(); ctx.stroke();
-        ctx.restore();
-      }
-
-      // Glasses
-      if (state.accessories.has("glasses")) {
-        ctx.save();
-        ctx.strokeStyle = "#22252a";
-        ctx.lineWidth = 4.5;
-        ctx.fillStyle = "rgba(200, 235, 255, 0.16)";
-        const lx = M.eyeLx + px, rx = M.eyeRx + px, ey = M.eyeY + py;
-        ctx.beginPath(); ctx.roundRect(lx - 48, ey - 32, 96, 64, 16); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(rx - 48, ey - 32, 96, 64, 16); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(lx + 48, ey - 6); ctx.lineTo(rx - 48, ey - 6); ctx.stroke();
-        ctx.restore();
-      }
-
-      // Hair ribbon
-      if (state.accessories.has("ribbon")) {
-        ctx.save();
-        ctx.translate(362 + yaw * 22 + accSway * 0.25, 285 + py * 0.5);
-        ctx.rotate(-0.35 + accSway * 0.012);
-        ctx.fillStyle = "#ff6b8b";
-        ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-32,-22); ctx.lineTo(-28,22); ctx.closePath();
-        ctx.moveTo(0,0); ctx.lineTo(32,-22); ctx.lineTo(28,22); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.restore();
-      }
-
-      ctx.restore();
-    }
-
-    function drawDeskAndHands(voiceBounce) {
-      ctx.save();
-      ctx.lineWidth = 4.5;
-      ctx.strokeStyle = "#1d2026";
-      ctx.lineJoin = "round";
-
-      // Desk surface
-      ctx.fillStyle = "#2b303c";
-      ctx.beginPath(); ctx.rect(0, 885, 1024, 145); ctx.fill(); ctx.stroke();
-
-      // Keyboard
-      ctx.fillStyle = "#eceff4";
-      ctx.beginPath(); ctx.roundRect(350, 905, 320, 62, 10); ctx.fill(); ctx.stroke();
-
-      // Cute tapping hands (Bongo Cat style)
-      const ly = 895 + state.tapL * 14;
-      const ry = 895 + state.tapR * 14;
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.ellipse(400, ly, 36, 26, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(620, ry, 36, 26, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // Condenser mic in foreground if enabled
-      if (state.accessories.has("mic")) {
-        ctx.save();
-        ctx.translate(230, 895 + voiceBounce * 0.2);
-        ctx.fillStyle = "#23262e";
-        ctx.beginPath(); ctx.rect(-8, -110, 16, 115); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#484e5e";
-        ctx.beginPath(); ctx.roundRect(-34, -205, 68, 105, 30); ctx.fill(); ctx.stroke();
-        ctx.restore();
-      }
-      ctx.restore();
+    // Props are drawn art (layers/props). Head props ride on the hair sheet, glasses on the face sheet.
+    function drawProp(target, name, dx = 0, dy = 0) {
+      const im = propImages[name];
+      if (im && state.accessories.has(name)) target.drawImage(im, dx, dy);
     }
 
     function updateAndDrawParticles(dt, now, layerFilter, wind) {
@@ -1278,21 +1188,6 @@
       ctx.restore();
     }
 
-    function drawEyeClosedArc(cx, cy, happy, sleep) {
-      ctx.save();
-      ctx.strokeStyle = "#1a1a1a";
-      ctx.lineCap = "round";
-      ctx.lineWidth = 6.5;
-      ctx.beginPath();
-      if (happy) {
-        ctx.moveTo(cx - 28, cy + 8); ctx.quadraticCurveTo(cx, cy - 16, cx + 28, cy + 8);
-      } else {
-        ctx.moveTo(cx - 28, cy + (sleep ? 6 : 2)); ctx.quadraticCurveTo(cx, cy + (sleep ? 14 : 12), cx + 28, cy + (sleep ? 6 : 2));
-      }
-      ctx.stroke();
-      ctx.restore();
-    }
-
     // open: 0..1 jaw opening, wide: -1 (rounded: u/o) .. +1 (spread: i/e)
     function drawVowelMouth(cx, cy, open, wide) {
       ctx.save();
@@ -1310,12 +1205,13 @@
 
     // Column-strip warp that turns a layer like the front of a ball of radius R by `theta` radians: the middle slides,
     // the side turning away compresses, the side turning toward the viewer widens slightly, the silhouette stays put.
-    function warpDraw(target, src, theta, R, cx, dx, dy) {
+    function warpDraw(target, src, theta, R, cx, dx, dy, soft = false) {
       if (!src) return;
       const N = 128, sw = 1024 / N, lim = Math.PI / 2 - 0.03;
       const f = (x) => {
         const u = (x - cx) / R;
         if (u <= -1 || u >= 1) return x + dx;
+        if (soft) { const c = Math.cos(u * Math.PI / 2); return x + dx + R * Math.sin(theta) * c * c; }   // eases to zero at the rim: no smear at the silhouette
         return cx + dx + R * Math.sin(Math.max(-lim, Math.min(lim, Math.asin(u) + theta)));
       };
       let x0 = 0, d0 = Math.round(f(0));
@@ -1327,55 +1223,27 @@
     }
     const mkCv = () => { const c = document.createElement("canvas"); c.width = 1024; c.height = 1024; return c; };
     const featCv = mkCv(), fctx = featCv.getContext("2d");
-    const hairCv = mkCv(), hctx = hairCv.getContext("2d");
+    const hairCv = mkCv(), hctx = hairCv.getContext("2d");     // head sheet: skin + features + front hair, rest pose
+    const outCv = mkCv(), octx2 = outCv.getContext("2d");      // the warped result, drawn once (so tilt never shows strip seams)
+    // ONE mapping for the whole head: skin, ears, front hair and back hair turn together as a single ball.
+    const HEAD_R = 262, HEAD_TURN = 0.11, FEAT_LEAD = 0.05;
 
     function drawEmoteEffects(px, py, now) {
-      if (state.angry) {
-        const x = 642 + px, y = 340 + py;
-        ctx.save(); ctx.strokeStyle = "#e03e3e"; ctx.lineWidth = 5; ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(x-16,y-4); ctx.quadraticCurveTo(x-5,y-5,x-4,y-16);
-        ctx.moveTo(x+16,y-4); ctx.quadraticCurveTo(x+5,y-5,x+4,y-16);
-        ctx.moveTo(x-16,y+4); ctx.quadraticCurveTo(x-5,y+5,x-4,y+16);
-        ctx.moveTo(x+16,y+4); ctx.quadraticCurveTo(x+5,y+5,x+4,y+16);
-        ctx.stroke(); ctx.restore();
-      }
-      if (state.cry) {
-        ctx.save(); ctx.fillStyle = "#7dd3fc"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.5;
-        const drop = (now * 0.04) % 24;
-        for (const cx of [404, 620]) {
-          ctx.beginPath(); ctx.ellipse(cx + px, 488 + py + drop, 7, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        }
-        ctx.restore();
-      }
-      if (state.heart) {
-        ctx.save(); ctx.fillStyle = "#ff4d79";
-        for (const cx of [M.eyeLx, M.eyeRx]) {
-          const hx = cx + px, hy = M.eyeY + py;
-          ctx.beginPath();
-          ctx.moveTo(hx, hy + 10);
-          ctx.bezierCurveTo(hx - 16, hy - 4, hx - 10, hy - 18, hx, hy - 7);
-          ctx.bezierCurveTo(hx + 10, hy - 18, hx + 16, hy - 4, hx, hy + 10);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-      if (state.shock) {
-        ctx.save();
-        const g = ctx.createLinearGradient(0, 260, 0, 440);
-        g.addColorStop(0, "rgba(30, 36, 56, 0.55)"); g.addColorStop(1, "rgba(30, 36, 56, 0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(350 + px * 0.3, 260, 324, 180);
-        ctx.fillStyle = "#60a5fa";
-        ctx.beginPath(); ctx.ellipse(638 + px, 385 + py, 8, 14, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
       if (state.sleep) {
         ctx.save(); ctx.fillStyle = "#64748b"; ctx.font = "800 32px sans-serif";
         const floatY = Math.sin(now * 0.003) * 10;
         ctx.fillText("Zzz", 635 + px, 330 + py + floatY);
         ctx.restore();
       }
+    }
+    // Which drawn expression sheet (eyes + brows + marks) is showing, if any.
+    function activeExpr() {
+      if (state.heart) return "heart";
+      if (state.shock) return "shock";
+      if (state.cry) return "cry";
+      if (state.angry) return "angry";
+      if (state.happy) return "happy";
+      return null;
     }
 
     let lastTime = performance.now(), fpsFrames = 0, fpsLast = performance.now();
@@ -1467,8 +1335,8 @@
         if (bdt < 170) autoBlinkVal = Math.sin((bdt / 170) * Math.PI);
         else state.nextBlinkAt = now + 2200 + Math.random() * 2800;
       }
-      const tBlinkL = state.camActive ? camBlinkL : ((state.winkL || state.happy || state.sleep) ? 1 : autoBlinkVal);
-      const tBlinkR = state.camActive ? camBlinkR : ((state.winkR || state.happy || state.sleep) ? 1 : autoBlinkVal);
+      const tBlinkL = (state.winkL || state.sleep) ? 1 : (state.camActive ? camBlinkL : autoBlinkVal);
+      const tBlinkR = (state.winkR || state.sleep) ? 1 : (state.camActive ? camBlinkR : autoBlinkVal);
       state.blinkL += (tBlinkL - state.blinkL) * Math.min(1, dt * 26);
       state.blinkR += (tBlinkR - state.blinkR) * Math.min(1, dt * 26);
 
@@ -1488,115 +1356,160 @@
 
       updateAndDrawParticles(dt, now, "back", windGust);
 
-      // 1b. Back hair: BEHIND the neck and body (drawn first, with the head transform), so it never covers the neck.
-      ctx.save();
-      ctx.translate(512 + yaw * 5, 615 + pitch * 4 + breath + voiceBounceY);
-      ctx.rotate((roll * Math.PI) / 180);
-      ctx.translate(-512, -615);
-      drawCurvedHair(getImg("hair_back"), 130, M.hairEnd, -yaw * 4, -pitch * 2, backX, sideLY, Math.round((M.hairEnd - 130) / 3.4), 520);
+      // ---- Head turn = PARALLAX of flat parts, never a reshaped face (the usual 2D rig rule). ----
+      // Lengths in head units hh (eye row -> chin tip). At a full turn: face plate slides 0.12, chin tip 0.22,
+      // far/near eye 0.21/0.33 (0.8x / 1.1x wide), nose 0.36, mouth 0.27 (0.92x wide), back hair 0.3 of the plate,
+      // front hair rides the plate from the eyes down and eases toward the back hair at the crown. Neck: 0.
+      const T = Math.max(-1, Math.min(1, yaw / YAW_RANGE)), aT = Math.abs(T);
+      const HH = (M.mouthY - M.eyeY) * 1.46, chinY = M.eyeY + HH, cheekY = M.eyeY + HH / 2;
+      const sPlate = 0.12 * HH * T, sBack = 0.3 * sPlate, sChin = 0.10 * HH * T;
+      const sEyeL = HH * T * (T > 0 ? 0.33 : 0.21), sEyeR = HH * T * (T > 0 ? 0.21 : 0.33);
+      const wEyeL = T > 0 ? 1 + 0.1 * aT : 1 - 0.2 * aT, wEyeR = T > 0 ? 1 - 0.2 * aT : 1 + 0.1 * aT;
+      const sNose = 0.36 * HH * T, sMouth = 0.27 * HH * T;
+      const eyeTopRow = M.eyeTop || M.eyeY - 36;
+      const smooth = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+      const plateShift = (y) => sPlate + sChin * smooth((y - cheekY) / (chinY - cheekY));
+      const hairShift = (y) => { const k = 0.25 + 0.75 * smooth((y - 130) / (eyeTopRow - 130)); return sBack + (sPlate - sBack) * k; };
+      const rowShift = (target, src, fn, dy = 0) => {          // whole-pixel row offsets on an unrotated sheet: no seams
+        for (let y = 0; y < 1024; y += 2) target.drawImage(src, 0, y, 1024, 2, Math.round(fn(y)), y + dy, 1024, 2);
+      };
+      const headXf = () => {
+        ctx.translate(512, 615 + pitch * 4 + breath + voiceBounceY);
+        ctx.rotate((roll * Math.PI) / 180);
+        ctx.translate(-512, -615);
+      };
+
+      // 1b. Back hair: behind the neck and body. It is the head's shell and follows the head a little, the SAME way.
+      fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, 1024, 1024);
+      ctx = fctx;
+      try { drawCurvedHair(getImg("hair_back"), 130, M.hairEnd, 0, 0, backX, sideLY, Math.round((M.hairEnd - 130) / 3.4), 520); } finally { ctx = mainCtx; }
+      ctx.save(); headXf();
+      ctx.drawImage(featCv, Math.round(sBack), 0);
       ctx.restore();
 
-      // 2. Body / Illustrated Seasonal Outfit (follows head yaw/pitch subtly for organic neck connection)
+      // 2. Body / seasonal outfit: the torso follows the head only a little; the neck stays and the chin slides over it
       ctx.save();
-      ctx.translate(yaw * 3, breath * 0.65 + pitch * 2 + voiceBounceY * 0.35);
+      ctx.translate(T * 0.03 * HH, breath * 0.65 + pitch * 2 + voiceBounceY * 0.35);
       const outfitImg = rawImages[`outfit_${state.season}`] || rawImages.body;
       if (outfitImg) ctx.drawImage(outfitImg, 0, 0);
-      // Subtle chin shadow on the neck (tucked right under jawline, never overlapping collar)
       ctx.save();
       ctx.fillStyle = "rgba(195, 180, 185, 0.14)";
       ctx.beginPath();
-      ctx.ellipse(512 + yaw * 26, 640 + pitch * 6, 48, 16, 0, 0, Math.PI * 2);
+      ctx.ellipse(512 + sPlate + sChin, chinY + pitch * 6, 48, 16, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
       ctx.restore();
 
-      // 3. 2.5D Head Turn Group (Yaw / Pitch / Roll) - tightly welded skull with natural parallax
-      ctx.save();
-      ctx.translate(512 + yaw * 5, 615 + pitch * 4 + breath + voiceBounceY);
-      ctx.rotate((roll * Math.PI) / 180);
-      ctx.translate(-512, -615);
+      const px = sMouth, py = pitch * 11;                    // where the face centre ends up (anchor for overlays)
+      const fy = pitch * 7;                                  // features nod a little more than the plate
 
-      // Back hair (anchored to skull, subtle opposite shift so no gap ever opens)
-      // Head turn = each layer is warped like a surface on a turning ball: the middle slides, the silhouette stays.
-      // Features slide the most, hair a bit less, the skin outline least, back hair the other way.
-      const px = yaw * 31, py = pitch * 12;                 // where the face centre ends up (anchor for overlays)
-      // Ratios fitted to a drawn three-quarter view of this character: the silhouette stays, the chin travels ~0.75x the mouth,
-      // the far eye narrows to ~0.7x and the near eye widens to ~1.15x at full turn.
-      const HX = yaw * 4, FT = yaw * 0.18, FR = 180;
+      // 3. Head sheet (unrotated): plate with ears, blush, features, glasses, then the front hair. Rolled once at the end.
+      hctx.setTransform(1, 0, 0, 1, 0, 0); hctx.clearRect(0, 0, 1024, 1024);
+      if (rawImages.face_base) rowShift(hctx, rawImages.face_base, plateShift, Math.round(jawDrop * 0.25));
 
-      warpDraw(mainCtx, rawImages.face_base, yaw * 0.135, FR, 512, HX, pitch * 4 + jawDrop * 0.25);
-
-      // --- facial features, drawn in rest coordinates on an offscreen canvas, then warped as one sheet ---
-      fctx.setTransform(1, 0, 0, 1, 0, 0);
-      fctx.clearRect(0, 0, 1024, 1024);
       bctx.setTransform(1, 0, 0, 1, 0, 0);
       bctx.globalCompositeOperation = "source-over";
       bctx.clearRect(0, 0, 1024, 1024);
-      for (const side of ["L", "R"]) { const bl = rawImages[`blush_${side}`]; if (bl) bctx.drawImage(bl, 0, 0); }
+      if (rawImages.blush_L) bctx.drawImage(rawImages.blush_L, sEyeL, fy);
+      if (rawImages.blush_R) bctx.drawImage(rawImages.blush_R, sEyeR, fy);
       bctx.globalCompositeOperation = "destination-in";      // blush only where there is skin
-      if (rawImages.face_base) bctx.drawImage(rawImages.face_base, 0, 0);
+      if (rawImages.face_base) bctx.drawImage(rawImages.face_base, sPlate, 0);
       bctx.globalCompositeOperation = "source-over";
-      fctx.drawImage(blushCv, 0, 0);
+      hctx.drawImage(blushCv, 0, 0);
 
-      ctx = fctx;
+      ctx = hctx;
       try {
-        if (rawImages.nose) ctx.drawImage(rawImages.nose, yaw * 3, pitch * 1.5);
-        const irisX = (state.gazeX + state.saccadeX) * 11;
-        const irisY = (state.gazeY + state.saccadeY) * 7;
-        for (const side of ["L", "R"]) {
+        const expr = activeExpr();
+        const winking = !expr && (state.winkL || state.winkR);
+        const eyeBand = [eyeTopRow, (M.eyeBot || M.eyeY + 40) - eyeTopRow];
+        const eyeXf = (side) => {                            // each eye: its own slide, foreshortened about its own centre
           const cx = side === "L" ? M.eyeLx : M.eyeRx;
-          const blink = side === "L" ? state.blinkL : state.blinkR;
-          if (blink > 0.65) {
-            drawEyeClosedArc(cx, M.eyeY + 2, state.happy, state.sleep);
-          } else {
-            ctx.save();
-            ctx.translate(cx, M.eyeY); ctx.scale(1, 1 - blink * 0.85); ctx.translate(-cx, -M.eyeY);
-            if (rawImages[`sclera_${side}`]) ctx.drawImage(rawImages[`sclera_${side}`], 0, 0);
-            const irisImg = getImg(`iris_${side}`);
-            if (irisImg) ctx.drawImage(irisImg, irisX, irisY);
-            if (rawImages[`eyelash_${side}`]) ctx.drawImage(rawImages[`eyelash_${side}`], 0, 0);
+          ctx.translate((side === "L" ? sEyeL : sEyeR) + cx, fy); ctx.scale(side === "L" ? wEyeL : wEyeR, 1); ctx.translate(-cx, 0);
+        };
+        const noseTop = M.eyeBot || M.eyeY + 40, noseBot = (M.mouthBox ? M.mouthBox[1] : M.mouthY - 25);
+        if (expr && rawImages[`expr_${expr}`]) {
+          // drawn eyes + brows + tears/marks: each half travels with its eye; the nose is drawn on its own depth
+          for (const side of ["L", "R"]) {
+            const x0 = side === "L" ? 0 : 512, nx = side === "L" ? 472 : 512;
+            ctx.save(); eyeXf(side);
+            ctx.beginPath(); ctx.rect(x0, 0, 512, 1024); ctx.rect(nx, noseTop, 40, noseBot - noseTop); ctx.clip("evenodd");
+            ctx.drawImage(rawImages[`expr_${expr}`], 0, 0);
+            ctx.restore();
+          }
+          if (rawImages.nose) ctx.drawImage(rawImages.nose, sNose, fy);
+        } else {
+          if (rawImages.nose) ctx.drawImage(rawImages.nose, sNose, fy);
+          const irisX = (state.gazeX + state.saccadeX) * 11;
+          const irisY = (state.gazeY + state.saccadeY) * 7;
+          for (const side of ["L", "R"]) {
+            const cx = side === "L" ? M.eyeLx : M.eyeRx;
+            const blink = side === "L" ? state.blinkL : state.blinkR;
+            ctx.save(); eyeXf(side);
+            if (blink > 0.6) {
+              // drawn closed eye: a smiling arc for a wink, a resting lash line for blinks and sleep
+              const wink = side === "L" ? state.winkL : state.winkR;
+              const sheet = rawImages[(wink && !state.sleep) ? "expr_happy" : "expr_closed"];
+              const x0 = side === "L" ? 300 : 512;
+              if (sheet) ctx.drawImage(sheet, x0, eyeBand[0], 212, eyeBand[1], x0, eyeBand[0], 212, eyeBand[1]);
+            } else {
+              ctx.translate(cx, M.eyeY); ctx.scale(1, 1 - blink * 0.9); ctx.translate(-cx, -M.eyeY);
+              if (rawImages[`sclera_${side}`]) ctx.drawImage(rawImages[`sclera_${side}`], 0, 0);
+              const irisImg = getImg(`iris_${side}`);
+              if (irisImg) ctx.drawImage(irisImg, irisX, irisY);
+              if (rawImages[`eyelash_${side}`]) ctx.drawImage(rawImages[`eyelash_${side}`], 0, 0);
+            }
+            ctx.restore();
+          }
+          // Eyebrows travel with their eye; the webcam raises / lowers / tilts each one, a wink lifts its brow a little
+          for (const [side, cx, sgn] of [["L", M.eyeLx, 1], ["R", M.eyeRx, -1]]) {
+            const img = rawImages[`eyebrow_${side}`];
+            if (!img) continue;
+            const camV = state.camActive ? (side === "L" ? state.browL : state.browR) : 0;
+            let dy = -camV * 11, ang = (camV < 0 ? -camV * 0.2 : -camV * 0.06) * sgn;
+            if ((side === "L" ? state.winkL : state.winkR) && !state.sleep) dy -= 5;
+            ctx.save(); eyeXf(side);
+            ctx.translate(cx, M.browY + dy); ctx.rotate(ang); ctx.translate(-cx, -(M.browY + dy));
+            ctx.drawImage(img, 0, dy);
             ctx.restore();
           }
         }
-        // Eyebrows: webcam drives each brow (raise / lower + tilt); otherwise the expression buttons do
-        for (const [side, cx, sgn] of [["L", M.eyeLx, 1], ["R", M.eyeRx, -1]]) {
-          const img = rawImages[`eyebrow_${side}`];
-          if (!img) continue;
-          const camV = state.camActive ? (side === "L" ? state.browL : state.browR) : 0;
-          let dy = -camV * 11, ang = (camV < 0 ? -camV * 0.2 : -camV * 0.06) * sgn;
-          if (state.angry) { dy += 10; ang += 0.22 * sgn; }
-          else if (state.happy) dy -= 8;
-          else if (!state.camActive) dy -= state.blinkL * 2;
-          ctx.save();
-          ctx.translate(cx, M.browY + dy); ctx.rotate(ang); ctx.translate(-cx, -(M.browY + dy));
-          ctx.drawImage(img, 0, dy);
-          ctx.restore();
-        }
-        if (state.mouthOpen < 0.08) {
-          if (rawImages.mouth_closed) ctx.drawImage(rawImages.mouth_closed, 0, 0);
-        } else {
+        // Mouth: lip-sync wins while talking; otherwise the expression's drawn mouth, a smile for a wink, or the resting mouth
+        ctx.save();
+        ctx.translate(sMouth + M.mouthX, fy); ctx.scale(1 - 0.08 * aT, 1); ctx.translate(-M.mouthX, 0);
+        if (state.mouthOpen >= 0.08) {
           drawVowelMouth(M.mouthX, M.mouthY, state.mouthOpen, state.mouthWide);
+        } else {
+          const mName = expr ? `expr_${expr}_mouth` : (winking && !state.sleep ? "expr_happy_mouth" : "mouth_closed");
+          const mImg = rawImages[mName] || rawImages.mouth_closed;
+          if (mImg) ctx.drawImage(mImg, 0, 0);
         }
+        ctx.restore();
+        ctx.save();                                          // glasses sit on the eyes: the mean of the two eye slides
+        ctx.translate((sEyeL + sEyeR) / 2 + 512, fy); ctx.scale(1 - 0.05 * aT, 1); ctx.translate(-512, 0);
+        drawProp(ctx, "glasses");
+        ctx.restore();
       } finally { ctx = mainCtx; }
-      warpDraw(mainCtx, featCv, FT, FR, 512, HX, pitch * 11);
 
-      // --- front hair: side locks + bangs sway separately (own springs), then follow the head as one warped sheet ---
-      hctx.setTransform(1, 0, 0, 1, 0, 0);
-      hctx.clearRect(0, 0, 1024, 1024);
-      ctx = hctx;
+      // front hair + head props: swayed in rest pose, then slid with the plate (easing toward the shell at the crown)
+      fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, 1024, 1024);
+      ctx = fctx;
       try {
         drawCurvedHair(getImg("hair_side_L"), 130, M.hairEnd, 0, 0, sideLX, sideLY, Math.round((M.hairEnd - 130) / 3.4), 430);
         drawCurvedHair(getImg("hair_side_R"), 130, M.hairEnd, 0, 0, sideRX, sideRY, Math.round((M.hairEnd - 130) / 3.4), 430);
         drawCurvedHair(getImg("hair_bangs"), 130, 470, 0, 0, bangsX * 0.5, 0, 110, 300);
+        drawProp(ctx, "ribbon"); drawProp(ctx, "cat"); drawProp(ctx, "headset");
       } finally { ctx = mainCtx; }
-      warpDraw(mainCtx, hairCv, yaw * 0.115, 238, 512, HX, pitch * 6);
+      rowShift(hctx, featCv, hairShift, Math.round(pitch * 2));
 
-      drawAccessories(px, py, accSway, yaw);
+      ctx.save(); headXf();
+      ctx.drawImage(hairCv, 0, 0);
+
       drawEmoteEffects(px, py, now);
 
       ctx.restore();
 
-      if (state.deskMode) drawDeskAndHands(voiceBounceY);
+      drawProp(mainCtx, "mic", 0, breath * 0.4);
+      if (state.deskMode && propImages.desk) mainCtx.drawImage(propImages.desk, 0, Math.max(0, -voiceBounceY * 0.25));
       updateAndDrawParticles(dt, now, "front", windGust);
 
     }

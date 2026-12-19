@@ -7,7 +7,15 @@ window.VTUBER_STYLES = {
   "mouthX": 512,
   "mouthY": 581,
   "hairEnd": 706,
-  "lip": "#1a1a1a"
+  "lip": "#1a1a1a",
+  "eyeTop": 419,
+  "eyeBot": 499,
+  "mouthBox": [
+   426,
+   554,
+   172,
+   110
+  ]
  },
  "highschool": {
   "eyeLx": 420,
@@ -17,7 +25,15 @@ window.VTUBER_STYLES = {
   "mouthX": 511,
   "mouthY": 580,
   "hairEnd": 920,
-  "lip": "#1a1a1a"
+  "lip": "#1a1a1a",
+  "eyeTop": 420,
+  "eyeBot": 500,
+  "mouthBox": [
+   425,
+   553,
+   172,
+   110
+  ]
  },
  "college": {
   "eyeLx": 419,
@@ -27,7 +43,15 @@ window.VTUBER_STYLES = {
   "mouthX": 512,
   "mouthY": 580,
   "hairEnd": 1024,
-  "lip": "#bc8054"
+  "lip": "#bc8054",
+  "eyeTop": 419,
+  "eyeBot": 495,
+  "mouthBox": [
+   426,
+   553,
+   172,
+   110
+  ]
  },
  "career": {
   "eyeLx": 421,
@@ -37,6 +61,14 @@ window.VTUBER_STYLES = {
   "mouthX": 512,
   "mouthY": 580,
   "hairEnd": 706,
-  "lip": "#a22730"
+  "lip": "#a22730",
+  "eyeTop": 416,
+  "eyeBot": 491,
+  "mouthBox": [
+   426,
+   552,
+   172,
+   110
+  ]
  }
 };
