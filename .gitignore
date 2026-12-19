@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.DS_Store
+split_layers.py
+split_layers_v2.py
+rig_preview.html
+vtuber_4seasons.html

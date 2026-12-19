@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[HTML/PSD] 4계절 120FPS 2D 버튜버 리깅 템플릿 — BOOTH Sample</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: #f5f5f7;
+      color: #22252a;
+      line-height: 1.65;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fc4d50;
+    }
+    .brand span.sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      background: #f3f4f6;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-sm {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      cursor: pointer;
+    }
+    .btn-sm.primary {
+      background: #fc4d50;
+      border-color: #fc4d50;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 28px auto;
+      padding: 0 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .hero-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 28px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
+    }
+    @media (max-width: 900px) {
+      .hero-card { grid-template-columns: 1fr; }
+    }
+
+    .demo-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .demo-frame {
+      width: 100%;
+      height: 560px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: #12141a;
+    }
+    .demo-caption {
+      font-size: 12.5px;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .product-info {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #4b5563;
+      background: #f3f4f6;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #111827;
+    }
+    .price-box {
+      background: #fff5f5;
+      border: 1px solid #ffd6d7;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .price-label { font-size: 13px; color: #b91c1c; font-weight: 600; }
+    .price-val { font-size: 22px; font-weight: 800; color: #fc4d50; }
+
+    .cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-lg {
+      display: block;
+      text-align: center;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn-lg:hover { opacity: 0.92; }
+    .btn-lg.buy {
+      background: #fc4d50;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(252, 77, 80, 0.28);
+    }
+    .btn-lg.outline {
+      background: #fff;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .spec-table th, .spec-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid #f0f1f3;
+      text-align: left;
+    }
+    .spec-table th { color: #6b7280; font-weight: 600; width: 38%; }
+    .spec-table td { color: #111827; font-weight: 500; }
+
+    .section-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .section-card h2 {
+      font-size: 18px;
+      font-weight: 800;
+      border-left: 4px solid #fc4d50;
+      padding-left: 10px;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .feature-item {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .feature-item h3 { font-size: 14.5px; margin-bottom: 6px; color: #111827; }
+    .feature-item p { font-size: 13px; color: #4b5563; }
+
+    .code-box {
+      background: #16181d;
+      color: #e5e7eb;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      overflow-x: auto;
+    }
+    ul.clean { padding-left: 20px; font-size: 14px; color: #374151; }
+    ul.clean li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      BOOTH Style Demo <span class="sub">VTuber HTML Template</span>
+    </div>
+    <div class="top-actions">
+      <a href="./live.html" class="btn-sm" target="_blank">전체화면 데모</a>
+      <a href="./vtuber_4seasons_template.zip" download="vtuber_4seasons_template.zip" class="btn-sm primary">ZIP 다운로드</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-card">
+      <div class="demo-box">
+        <iframe src="./live.html" class="demo-frame" title="4계절 2D 버튜버 라이브 데모" allow="microphone"></iframe>
+        <div class="demo-caption">▲ 위 창에서 직접 마우스를 움직이고 계절(1~4), 마이크 립싱크, 표정(Q/W/E/R)을 테스트해 보세요!</div>
+      </div>
+
+      <div class="product-info">
+        <div class="tags">
+          <span class="tag">#VTuber</span>
+          <span class="tag">#OBS_BrowserSource</span>
+          <span class="tag">#HTML템플릿</span>
+          <span class="tag">#4계절</span>
+          <span class="tag">#120FPS</span>
+          <span class="tag">#PSD포함</span>
+        </div>
+
+        <h1>[HTML + PSD] 4계절 120FPS 2D 버튜버 리깅 템플릿 (OBS 바로 적용)</h1>
+
+        <div class="price-box">
+          <span class="price-label">GitHub Pages 배포용 샘플</span>
+          <span class="price-val">FREE / ZIP</span>
+        </div>
+
+        <div class="cta-stack">
+          <a href="./vtuber_4seasons_template.zip" download="vtuber_4seasons_template.zip" class="btn-lg buy">
+            📦 템플릿 전체 다운로드 (.zip · 3.0MB)
+          </a>
+          <a href="./live.html?obs=1&season=spring&bg=transparent" target="_blank" class="btn-lg outline">
+            🎥 OBS 투명 배경 모드 미리보기
+          </a>
+        </div>
+
+        <table class="spec-table">
+          <tr><th>지원 환경</th><td>OBS Studio (로컬 파일), 모든 최신 브라우저</td></tr>
+          <tr><th>해상도 / FPS</th><td>1024 × 1024 · 최대 120~144 FPS 물리 연산</td></tr>
+          <tr><th>계절 테마</th><td>봄(🌸) · 여름(☀️) · 가을(🍂) · 겨울(❄️)</td></tr>
+          <tr><th>포함 원본</th><td>HTML 리깅 엔진, config.js, PSD, PNG 16종</td></tr>
+          <tr><th>특수 기능</th><td>마이크 실시간 립싱크, 메쉬 머리카락 물리</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2>✨ 주요 특징</h2>
+      <div class="feature-grid">
+        <div class="feature-item">
+          <h3>🌸 4계절 의상 & 파티클</h3>
+          <p>버튼 한 번으로 봄(카디건+벚꽃), 여름(세일러복+햇살), 가을(니트+베레모+낙엽), 겨울(목도리+눈송이)로 즉시 전환됩니다.</p>
+        </div>
+        <div class="feature-item">
+          <h3>💨 120FPS 머리카락 메쉬 물리</h3>
+          <p>머리카락을 여러 마디로 나누어 스프링-댐퍼 물리를 적용, 고개 움직임과 바람에 맞춰 끝부분이 부드럽게 S자로 찰랑거립니다.</p>
+        </div>
+        <div class="feature-item">
+          <h3>🎤 마이크 실시간 립싱크</h3>
+          <p>별도 트래킹 앱 없이 브라우저/OBS에서 내 목소리 크기에 맞춰 입이 열리고, 말할 때 머리가 살짝 반응합니다.</p>
+        </div>
+        <div class="feature-item">
+          <h3>🎨 PSD & 투명 PNG 원본 포함</h3>
+          <p>파츠가 분리된 <code>vtuber_layers.psd</code>가 함께 들어있어 포토샵 수정이나 Live2D Cubism 작업에도 바로 쓸 수 있습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2>📁 ZIP 압축 해제 후 바로 쓰는 구성</h2>
+      <p style="font-size:14px; color:#4b5563;">복잡한 설치나 코딩 프로그램 없이, 압축을 풀고 <code>index.html</code>만 열면 바로 동작합니다.</p>
+      <div class="code-box">vtuber_4seasons_template/
+├── index.html          # OBS & 브라우저에서 바로 여는 메인 리깅 파일
+├── config.js           # 메모장으로 열어서 수정하는 설정 파일 (계절, 마이크 감도, 바람)
+├── vtuber_layers.psd   # 포토샵 / Live2D Cubism용 레이어 분리 원본 PSD
+├── vtuber_base.jpg     # 캐릭터 원화 샘플
+├── README.md           # 사용 설명서
+└── layers/             # 16개 분리된 투명 PNG 파츠 (교체 가능)</div>
+    </section>
+
+    <section class="section-card">
+      <h2>🎥 OBS Studio 적용 방법 (3단계)</h2>
+      <ul class="clean">
+        <li><strong>1단계:</strong> 다운로드한 <code>vtuber_4seasons_template.zip</code>의 압축을 풉니다.</li>
+        <li><strong>2단계:</strong> OBS에서 <strong>소스 추가 &gt; 브라우저</strong>를 누르고, <strong>로컬 파일</strong>을 체크해 <code>index.html</code>을 선택합니다. (너비 <code>1024</code>, 높이 <code>1024</code>)</li>
+        <li><strong>3단계:</strong> <strong>투명 (OBS)</strong> 버튼을 누른 뒤 키보드 <strong><code>H</code></strong>를 누르면 UI가 숨겨집니다.</li>
+      </ul>
+      <div class="code-box"># URL 파라미터로 한 번에 설정하기 (선택 사항)
+index.html?obs=1&amp;season=winter&amp;bg=transparent</div>
+    </section>
+
+    <section class="section-card">
+      <h2>📜 이용 안내</h2>
+      <ul class="clean">
+        <li>HTML 리깅 엔진과 템플릿 구조는 자유롭게 수정·재배포하실 수 있습니다.</li>
+        <li>포함된 샘플 캐릭터(<code>vtuber_base.jpg</code> 및 <code>layers/*.png</code>)는 AI로 생성된 예시 이미지이므로, 상업적 유료 판매 시에는 직접 그린 원화로 교체하거나 판매 플랫폼의 AI 표기 규정을 확인해 주세요.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
