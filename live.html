@@ -337,7 +337,8 @@
       "iris_L", "iris_R",
       "eyelash_L", "eyelash_R",
       "eyebrow_L", "eyebrow_R",
-      "mouth_closed"
+      "mouth_closed",
+      "outfit_spring", "outfit_summer", "outfit_autumn", "outfit_winter"
     ];
 
     const rawImages = {};
@@ -1087,18 +1088,18 @@
 
       updateAndDrawParticles(dt, now, "back", windGust);
 
-      // 2. Body (follows head yaw/pitch subtly for organic neck connection)
+      // 2. Body / Illustrated Seasonal Outfit (follows head yaw/pitch subtly for organic neck connection)
       ctx.save();
       ctx.translate(yaw * 5, breath * 0.65 + pitch * 4 + voiceBounceY * 0.35);
-      if (rawImages.body) ctx.drawImage(rawImages.body, 0, 0);
+      const outfitImg = rawImages[`outfit_${state.season}`] || rawImages.body;
+      if (outfitImg) ctx.drawImage(outfitImg, 0, 0);
       // Soft chin shadow on the neck
       ctx.save();
-      ctx.fillStyle = "rgba(180, 170, 178, 0.28)";
+      ctx.fillStyle = "rgba(180, 170, 178, 0.25)";
       ctx.beginPath();
       ctx.ellipse(512 + yaw * 14, 650 + pitch * 12, 58, 22, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      drawSeasonalOutfit(state.season, scarfSway);
       ctx.restore();
 
       // 3. 2.5D Head Turn Group (Yaw / Pitch / Roll)
