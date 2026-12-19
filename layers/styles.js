@@ -15,7 +15,9 @@ window.VTUBER_STYLES = {
    554,
    172,
    110
-  ]
+  ],
+  "headL": 264,
+  "headR": 756
  },
  "highschool": {
   "eyeLx": 420,
@@ -33,7 +35,9 @@ window.VTUBER_STYLES = {
    553,
    172,
    110
-  ]
+  ],
+  "headL": 284,
+  "headR": 735
  },
  "college": {
   "eyeLx": 419,
@@ -51,7 +55,9 @@ window.VTUBER_STYLES = {
    553,
    172,
    110
-  ]
+  ],
+  "headL": 278,
+  "headR": 744
  },
  "career": {
   "eyeLx": 421,
@@ -69,6 +75,8 @@ window.VTUBER_STYLES = {
    552,
    172,
    110
-  ]
+  ],
+  "headL": 263,
+  "headR": 745
  }
 };

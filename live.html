@@ -317,7 +317,6 @@
       <div class="grid-3">
         <button class="acc-btn" data-acc="cat"><span data-i18n="accCat"></span></button>
         <button class="acc-btn" data-acc="glasses"><span data-i18n="accGlasses"></span></button>
-        <button class="acc-btn" data-acc="headset"><span data-i18n="accHeadset"></span></button>
         <button class="acc-btn" data-acc="ribbon"><span data-i18n="accRibbon"></span></button>
         <button class="acc-btn" data-acc="mic"><span data-i18n="accMic"></span></button>
         <button id="btnDesk"><span data-i18n="desk"></span></button>
@@ -396,7 +395,7 @@
     ];
     const EXPR_NAMES = ["closed", "happy", "angry", "cry", "shock", "heart"];
     EXPR_NAMES.forEach(e => LAYER_NAMES.push(`expr_${e}`, `expr_${e}_mouth`));
-    const PROP_NAMES = ["glasses", "cat", "ribbon", "headset", "mic", "desk"];
+    const PROP_NAMES = ["glasses", "cat", "ribbon", "mic", "desk"];
     const propImages = {};
     PROP_NAMES.forEach(n => { const im = new Image(); im.onload = () => { propImages[n] = im; }; im.src = `./layers/props/${n}.png`; });
     const OPTIONAL_LAYERS = { base: ["body", "blush_L", "blush_R"] };   // other styles have the blush painted on the skin
@@ -521,7 +520,7 @@
         autoTalk: "테스트 말하기", autoBlink: "자동 깜빡임", micDefault: "기본 마이크", micSens: "마이크 감도", blinkSens: "눈 감김 감도 (웹캠)",
         colorH: "색상 커스터마이징", hair: "머리색", eye: "눈동자색", cOrig: "원본", cPink: "핑크", cLav: "라벤더", cSky: "하늘", cBrown: "브라운", cDark: "다크",
         cRuby: "루비", cSapphire: "사파이어", cEmerald: "에메랄드", cGold: "골드", cViolet: "바이올렛", cPick: "직접 선택",
-        accH: "소품 & 방송 연출", accCat: "🐱 고양이귀", accGlasses: "👓 안경", accHeadset: "🎧 헤드셋", accRibbon: "🎀 리본", accMic: "🎙️ 마이크", desk: "🎹 책상/손",
+        accH: "소품 & 방송 연출", accCat: "🐱 고양이귀", accGlasses: "👓 안경", accRibbon: "🎀 리본", accMic: "🎙️ 마이크", desk: "🎹 책상/손",
         emoteH: "감정 표정 (Q~I)", winkL: "윙크L [Q]", winkR: "윙크R [W]", angry: "화남 [E]", happy: "웃음 [R]", cry: "눈물 [T]", heart: "하트 [Y]", shock: "멘붕 [U]", sleep: "졸음 [I]",
         wind: "바람 세기", physics: "물리 탄성", yaw: "수동 고개 좌우 (Yaw)", zoom: "확대/축소", flip: "↔ 좌우 반전",
         outH: "OBS 출력 / 저장", bgSeason: "계절 배경", bgTransparent: "투명 (OBS)", bgChroma: "크로마키",
@@ -537,7 +536,7 @@
         autoTalk: "Test talk", autoBlink: "Auto blink", micDefault: "Default microphone", micSens: "Mic sensitivity", blinkSens: "Blink sensitivity (webcam)",
         colorH: "Colors", hair: "Hair", eye: "Eyes", cOrig: "Original", cPink: "Pink", cLav: "Lavender", cSky: "Sky", cBrown: "Brown", cDark: "Dark",
         cRuby: "Ruby", cSapphire: "Sapphire", cEmerald: "Emerald", cGold: "Gold", cViolet: "Violet", cPick: "Custom",
-        accH: "Props & Stream", accCat: "🐱 Cat ears", accGlasses: "👓 Glasses", accHeadset: "🎧 Headset", accRibbon: "🎀 Ribbon", accMic: "🎙️ Mic", desk: "🎹 Desk/Hands",
+        accH: "Props & Stream", accCat: "🐱 Cat ears", accGlasses: "👓 Glasses", accRibbon: "🎀 Ribbon", accMic: "🎙️ Mic", desk: "🎹 Desk/Hands",
         emoteH: "Expressions (Q-I)", winkL: "Wink L [Q]", winkR: "Wink R [W]", angry: "Angry [E]", happy: "Happy [R]", cry: "Cry [T]", heart: "Heart [Y]", shock: "Shock [U]", sleep: "Sleepy [I]",
         wind: "Wind", physics: "Hair physics", yaw: "Manual head turn (Yaw)", zoom: "Zoom", flip: "↔ Mirror",
         outH: "OBS output / Save", bgSeason: "Season BG", bgTransparent: "Transparent", bgChroma: "Chroma key",
@@ -553,7 +552,7 @@
         autoTalk: "テスト発話", autoBlink: "自動まばたき", micDefault: "既定のマイク", micSens: "マイク感度", blinkSens: "まばたき感度 (カメラ)",
         colorH: "カラー", hair: "髪色", eye: "瞳の色", cOrig: "オリジナル", cPink: "ピンク", cLav: "ラベンダー", cSky: "スカイ", cBrown: "ブラウン", cDark: "ダーク",
         cRuby: "ルビー", cSapphire: "サファイア", cEmerald: "エメラルド", cGold: "ゴールド", cViolet: "バイオレット", cPick: "カスタム",
-        accH: "小物・配信演出", accCat: "🐱 猫耳", accGlasses: "👓 メガネ", accHeadset: "🎧 ヘッドセット", accRibbon: "🎀 リボン", accMic: "🎙️ マイク", desk: "🎹 机/手",
+        accH: "小物・配信演出", accCat: "🐱 猫耳", accGlasses: "👓 メガネ", accRibbon: "🎀 リボン", accMic: "🎙️ マイク", desk: "🎹 机/手",
         emoteH: "表情 (Q〜I)", winkL: "ウィンクL [Q]", winkR: "ウィンクR [W]", angry: "怒り [E]", happy: "笑顔 [R]", cry: "涙 [T]", heart: "ハート [Y]", shock: "ショック [U]", sleep: "眠い [I]",
         wind: "風の強さ", physics: "髪の揺れ", yaw: "手動 首の左右 (Yaw)", zoom: "拡大/縮小", flip: "↔ 左右反転",
         outH: "OBS出力 / 保存", bgSeason: "季節背景", bgTransparent: "透過 (OBS)", bgChroma: "クロマキー",
@@ -1497,9 +1496,30 @@
         drawCurvedHair(getImg("hair_side_L"), 130, M.hairEnd, 0, 0, sideLX, sideLY, Math.round((M.hairEnd - 130) / 3.4), 430);
         drawCurvedHair(getImg("hair_side_R"), 130, M.hairEnd, 0, 0, sideRX, sideRY, Math.round((M.hairEnd - 130) / 3.4), 430);
         drawCurvedHair(getImg("hair_bangs"), 130, 470, 0, 0, bangsX * 0.5, 0, 110, 300);
-        drawProp(ctx, "ribbon"); drawProp(ctx, "cat"); drawProp(ctx, "headset");
+        drawProp(ctx, "ribbon"); drawProp(ctx, "cat");
       } finally { ctx = mainCtx; }
-      rowShift(hctx, featCv, hairShift, Math.round(pitch * 2));
+      // The hair wraps the head: over the face it rides the plate, but its OUTER edge (the head's outline) moves only as
+      // the back hair does. So the far side squeezes and the near side opens, and front and back hair keep ONE silhouette.
+      {
+        const inL = M.eyeLx - 55, inR = M.eyeRx + 55, outL = M.headL || 300, outR = M.headR || 724, dyH = Math.round(pitch * 2);
+        const wx = (x) => x < inL ? smooth((x - outL) / (inL - outL)) : (x > inR ? smooth((outR - x) / (outR - inR)) : 1);
+        const xs = [0, outL]; for (let x = outL + 6; x < inL; x += 6) xs.push(x);
+        xs.push(inL, inR); for (let x = inR + 6; x < outR; x += 6) xs.push(x);
+        xs.push(outR, 1024);
+        const band = (y0, y1) => {
+          const A = hairShift((y0 + y1) / 2) - sBack;
+          let d0 = Math.round(xs[0] + sBack + A * wx(xs[0]));
+          for (let i = 1; i < xs.length; i++) {
+            const d1 = Math.round(xs[i] + sBack + A * wx(xs[i]));
+            if (d1 > d0) hctx.drawImage(featCv, xs[i - 1], y0, xs[i] - xs[i - 1], y1 - y0, d0, y0 + dyH, d1 - d0, y1 - y0);
+            d0 = d1;
+          }
+        };
+        const top = 96, mid = Math.round(eyeTopRow);
+        band(0, top);
+        for (let y = top; y < mid; y += 8) band(y, Math.min(mid, y + 8));
+        band(mid, 1024);
+      }
 
       ctx.save(); headXf();
       ctx.drawImage(hairCv, 0, 0);
