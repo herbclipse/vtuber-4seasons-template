@@ -738,15 +738,18 @@
       state.gazeX = 0; state.gazeY = 0;
     });
 
-    function drawCurvedHair(img, yStart, yEnd, swayX, swayY, strips = 18) {
+    function drawCurvedHair(img, yStart, yEnd, baseX, baseY, tipSwayX, tipSwayY, strips = 72) {
       if (!img) return;
       const totalH = yEnd - yStart;
       const stripH = totalH / strips;
+      const clampedX = Math.max(-38, Math.min(38, tipSwayX));
       for (let i = 0; i < strips; i++) {
         const t = i / (strips - 1);
         const bend = Math.pow(t, 1.75);
         const sy = yStart + i * stripH;
-        ctx.drawImage(img, 0, sy, 1024, stripH + 0.8, swayX * bend, sy + swayY * Math.pow(t, 1.3), 1024, stripH + 0.8);
+        const dx = baseX + clampedX * bend;
+        const dy = baseY + tipSwayY * Math.pow(t, 1.3);
+        ctx.drawImage(img, 0, sy, 1024, stripH + 1.2, dx, sy + dy, 1024, stripH + 1.2);
       }
     }
 
@@ -1102,37 +1105,36 @@
       ctx.restore();
       ctx.restore();
 
-      // 3. 2.5D Head Turn Group (Yaw / Pitch / Roll)
+      // 3. 2.5D Head Turn Group (Yaw / Pitch / Roll) - tightly welded skull with natural parallax
       ctx.save();
-      ctx.translate(512 + yaw * 14, 615 + pitch * 10 + breath + voiceBounceY);
+      ctx.translate(512 + yaw * 10, 615 + pitch * 8 + breath + voiceBounceY);
       ctx.rotate((roll * Math.PI) / 180);
       ctx.translate(-512, -615);
 
-      // Back hair (Z = -25 -> shifts opposite to yaw/pitch for 3D depth)
-      drawCurvedHair(getImg("hair_back"), 130, 675, backX - yaw * 28, sideLY * 0.5 - pitch * 14, 16);
+      // Back hair (anchored to skull, subtle opposite shift so no gap ever opens)
+      drawCurvedHair(getImg("hair_back"), 130, 675, yaw * 6, pitch * 4, backX - yaw * 6, sideLY * 0.45 - pitch * 4, 64);
 
-      // Face base (horizontal perspective foreshortening when turning sideways)
+      // Face base (subtle perspective scale, stays welded inside hair_back)
       ctx.save();
-      const faceScaleX = 1 - Math.abs(yaw) * 0.13;
-      const faceScaleY = 1 - Math.abs(pitch) * 0.07;
-      ctx.translate(512 + yaw * 18, 450 + pitch * 14);
+      const faceScaleX = 1 - Math.abs(yaw) * 0.055;
+      const faceScaleY = 1 - Math.abs(pitch) * 0.04;
+      ctx.translate(512 + yaw * 12, 450 + pitch * 8);
       ctx.scale(faceScaleX, faceScaleY);
       ctx.translate(-512, -450);
-      if (rawImages.face_base) ctx.drawImage(rawImages.face_base, 0, jawDrop * 0.3);
+      if (rawImages.face_base) ctx.drawImage(rawImages.face_base, 0, jawDrop * 0.25);
       ctx.restore();
 
-      // Front facial plane (Z = +15 -> shifts most with yaw/pitch)
-      const px = yaw * 38;
-      const py = pitch * 22;
-      const irisX = (state.gazeX + state.saccadeX) * 11;
-      const irisY = (state.gazeY + state.saccadeY) * 8;
+      // Front facial plane (stays safely inside face oval at all angles)
+      const px = yaw * 22;
+      const py = pitch * 14;
+      const irisX = (state.gazeX + state.saccadeX) * 10;
+      const irisY = (state.gazeY + state.saccadeY) * 7;
 
       for (const side of ["L", "R"]) {
         const cx = side === "L" ? 426 : 598;
         const blink = side === "L" ? state.blinkL : state.blinkR;
-        // Far eye foreshortens when turning sideways (key 2.5D Live2D illusion!)
         const farFactor = side === "L" ? Math.max(0, -yaw) : Math.max(0, yaw);
-        const eyeScaleX = 1 - farFactor * 0.24;
+        const eyeScaleX = 1 - farFactor * 0.14;
 
         if (blink > 0.65) {
           ctx.save();
@@ -1175,15 +1177,15 @@
         drawVowelMouth(512 + px, 581 + py, state.mouthOpen, state.vowelPhase);
       }
 
-      // Side hair (asymmetric 2.5D depth shift)
-      drawCurvedHair(getImg("hair_side_L"), 260, 675, sideLX + yaw * 14, sideLY + pitch * 10, 18);
-      drawCurvedHair(getImg("hair_side_R"), 260, 675, sideRX + yaw * 14, sideRY + pitch * 10, 18);
+      // Side hair (roots locked to skull at yaw*8, tips sway smoothly)
+      drawCurvedHair(getImg("hair_side_L"), 260, 675, yaw * 8, pitch * 6, sideLX, sideLY, 72);
+      drawCurvedHair(getImg("hair_side_R"), 260, 675, yaw * 8, pitch * 6, sideRX, sideRY, 72);
 
       // Ears anchored to head (never sway with wind!)
-      if (rawImages.ears) ctx.drawImage(rawImages.ears, yaw * 10, pitch * 10);
+      if (rawImages.ears) ctx.drawImage(rawImages.ears, yaw * 6, pitch * 7);
 
-      // Front bangs (closest Z plane)
-      drawCurvedHair(getImg("hair_bangs"), 218, 378, bangsX + yaw * 42, pitch * 20, 14);
+      // Front bangs (roots locked to forehead at yaw*14, tips sway gently)
+      drawCurvedHair(getImg("hair_bangs"), 218, 378, yaw * 14, pitch * 10, bangsX, 0, 48);
 
       drawAccessories(px, py, accSway, yaw);
       drawEmoteEffects(px, py, now);
