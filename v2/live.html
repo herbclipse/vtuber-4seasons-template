@@ -1429,8 +1429,9 @@
           if (rawImages.nose) ctx.drawImage(rawImages.nose, sNose, fy);
         } else {
           if (rawImages.nose) ctx.drawImage(rawImages.nose, sNose, fy);
-          const irisX = (state.gazeX + state.saccadeX) * 11;
-          const irisY = (state.gazeY + state.saccadeY) * 7;
+          const gz = M.gaze || [11, 7];                      // how far the iris travels: small eyes get a smaller range
+          const irisX = (state.gazeX + state.saccadeX) * gz[0];
+          const irisY = (state.gazeY + state.saccadeY) * gz[1];
           for (const side of ["L", "R"]) {
             const cx = side === "L" ? M.eyeLx : M.eyeRx;
             const blink = side === "L" ? state.blinkL : state.blinkR;
@@ -1493,7 +1494,9 @@
         drawCurvedHair(getImg("hair_side_L"), 130, M.hairEnd, 0, 0, sideLX, sideLY, Math.round((M.hairEnd - 130) / 3.4), 430);
         drawCurvedHair(getImg("hair_side_R"), 130, M.hairEnd, 0, 0, sideRX, sideRY, Math.round((M.hairEnd - 130) / 3.4), 430);
         drawCurvedHair(getImg("hair_bangs"), 130, 470, 0, 0, bangsX * 0.5, 0, 110, 300);
+        if (M.headProp) { ctx.save(); ctx.translate(M.headProp[1], M.headProp[2]); ctx.scale(M.headProp[0], M.headProp[0]); ctx.translate(-M.headProp[1], -M.headProp[2]); }
         drawProp(ctx, "ribbon"); drawProp(ctx, "cat");
+        if (M.headProp) ctx.restore();
       } finally { ctx = mainCtx; }
       // The hair wraps the head: over the face it rides the plate, but its OUTER edge (the head's outline) moves only as
       // the back hair does. So the far side squeezes and the near side opens, and front and back hair keep ONE silhouette.
