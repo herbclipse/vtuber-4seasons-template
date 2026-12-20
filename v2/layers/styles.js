@@ -9,7 +9,7 @@ window.VTUBER_STYLES = {
   "hairEnd": 710,
   "lip": "#1a1a1a",
   "eyeTop": 414,
-  "eyeBot": 504,
+  "eyeBot": 503,
   "headL": 275,
   "headR": 746,
   "hairIn": [
@@ -20,8 +20,8 @@ window.VTUBER_STYLES = {
   "hairChin": 1,
   "turn": 1.4,
   "gaze": [
-   6,
-   5
+   5,
+   3
   ],
   "headProp": [
    0.906,
